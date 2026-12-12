@@ -1,36 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.15.0/moyasar.css" />
-  <script src="https://cdn.moyasar.com/mpf/1.15.0/moyasar.js"></script>
-  <title>دفع</title>
-</head>
-<body>
-    <div class="mysr-form"></div>
-    <script>
-      Moyasar.init({
-        element: '.mysr-form',
-        amount: 10000,
-        currency: 'SAR',
-        description: 'Muzawed Order #1',
-        publishable_api_key: 'pk_test_3wkYhtTqESiNDrgecUxsDfFKAphzupRWi4JKL9af', 
-        callback_url: 'http://127.0.0.1:8000/', 
-        methods: ['creditcard'],
-        on_completed: async function (payment) {
-            payment.order_id = "{{ order_id }}";  
-            await fetch("/payment/save-payment/", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRFToken": "{{ csrf_token }}"
-                },
-                body: JSON.stringify(payment)
-            });
-        }
-
-      });
-    </script>
-</body>
-</html>
+{% extends 'main/base.html' %}
+{% block title %}الدفع بالبطاقة{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.15.0/moyasar.css" />
+<section class="container py-5" dir="rtl">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="card shadow-sm border-0 rounded-4 p-4">
+        <h4 class="mb-1">الدفع للطلب رقم {{ order.id }}</h4>
+        <p class="text-muted mb-4">المبلغ: <strong>{{ order.total }} ﷼</strong></p>
+        {% if publishable_key %}
+          <div class="mysr-form"></div>
+        {% else %}
+          <div class="alert alert-warning mb-0">الدفع بالبطاقة غير مفعّل على هذا الخادم.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% if publishable_key %}
+<script src="https://cdn.moyasar.com/mpf/1.15.0/moyasar.js"></script>
+<script>
+  Moyasar.init({
+    element: '.mysr-form',
+    amount: {{ amount }},
+    currency: 'SAR',
+    description: 'Muzawed order #{{ order.id }}',
+    publishable_api_key: '{{ publishable_key|escapejs }}',
+    callback_url: '{{ callback_url|escapejs }}',
+    metadata: { order_id: '{{ order.id }}' },
+    methods: ['creditcard'],
+  });
+</script>
+{% endif %}
+{% endblock %}

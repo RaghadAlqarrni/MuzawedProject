@@ -1,53 +1,47 @@
-from django.shortcuts import render, redirect
-from django.views.decorators.csrf import csrf_exempt
-from django.http import JsonResponse
-import json
-from payment.models import Payment
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+
 from order.models import Order
-from django.shortcuts import render, get_object_or_404
+from .models import Payment
+from .services import PaymentVerificationError, to_halalas, verify_and_record
 
 
+def _pending_card_order(request, order_id):
+    order = get_object_or_404(Order, id=order_id, beneficiary=request.user, in_cart=False)
+    payment = order.payments.filter(payment_method=Payment.MethodChoices.CREDIT).order_by("-created_at").first()
+    if payment is None:
+        return order, None
+    return order, payment
+
+
+@login_required
 def payment_page(request, order_id):
-    order = Order.objects.get(id=order_id)
-    amount = int(order.total * 100)  
-
-    return render(request, 'payment/payment.html', {
-        'amount': amount,
-        'order_id': order.id
+    order, payment = _pending_card_order(request, order_id)
+    if payment is None or payment.status == Payment.StatusChoices.COMPLETED:
+        return redirect("order:beneficiary_orders_view")
+    return render(request, "payment/payment.html", {
+        "order": order,
+        "amount": to_halalas(order.total),
+        "publishable_key": settings.MOYASAR_PUBLIC_KEY,
+        "callback_url": request.build_absolute_uri(reverse("payment:moyasar_callback", args=[order.id])),
     })
 
-@csrf_exempt
-def save_payment(request):
-    if request.method == 'POST':
-        try:
-            data = json.loads(request.body)
-            print("بيانات الدفع:", data)
 
-            order_id = data.get('order_id')
-            ref_id = data.get('id')
-            status = data.get('status')
-            amount = data.get('amount') / 100
-
-            order = Order.objects.get(id=order_id)
-
-            Payment.objects.create(
-                order=order,
-                status='completed' if status == 'paid' else 'cancelled',
-                total_amount=amount,
-                payment_method='credit',
-                ref_id=ref_id
-            )
-
-            # نحدث حالة الطلب
-            order.status = 'processing'
-            order.in_cart = False
-            order.save()
-
-            return JsonResponse({'message': 'تم حفظ الدفع بنجاح'}, status=201)
-
-        except Order.DoesNotExist:
-            return JsonResponse({'error': 'الطلب غير موجود'}, status=404)
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=500)
-
-    return JsonResponse({'error': 'طلب غير صالح'}, status=400)
+@login_required
+def moyasar_callback(request, order_id):
+    """Moyasar redirects here with ?id=<payment id>. The id is verified with Moyasar before anything changes."""
+    order, payment = _pending_card_order(request, order_id)
+    moyasar_id = request.GET.get("id", "")
+    if payment is None or not moyasar_id:
+        messages.error(request, "لم نجد عملية دفع لهذا الطلب.", "alert-danger")
+        return redirect("order:beneficiary_orders_view")
+    try:
+        verify_and_record(order, moyasar_id)
+    except PaymentVerificationError:
+        messages.error(request, "لم يتم تأكيد الدفع. لم يُخصم أي مبلغ إضافي، ويمكنك المحاولة مرة أخرى.", "alert-danger")
+        return redirect("payment:payment_page", order_id=order.id)
+    messages.success(request, "تم الدفع بنجاح وطلبك قيد المعالجة.", "alert-success")
+    return redirect("order:beneficiary_orders_view")
