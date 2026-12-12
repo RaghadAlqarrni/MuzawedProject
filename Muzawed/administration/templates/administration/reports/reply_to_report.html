@@ -27,36 +27,45 @@
       margin-top: 5px;
     }
     
+    .ai-panel { background: #fffaf0; border: 1px solid #f3dfb2; border-radius: 12px; padding: 1rem 1.25rem; }
+    .ai-panel .label { font-size: .8rem; font-weight: 700; color: #8a5a00; }
+    .prio { font-size: .75rem; font-weight: 700; border-radius: 6px; padding: .15rem .5rem; }
+    .prio-urgent { background: #fde2e1; color: #a1251f; }
+    .prio-high { background: #fff1d6; color: #8a5a00; }
+    .prio-normal { background: #e8eef9; color: #284a8a; }
+    .prio-low { background: #e3f3ea; color: #1f6b44; }
+    .flag { font-size: .72rem; background: #eef1f0; border-radius: 6px; padding: .1rem .45rem; margin-left: .25rem; }
   </style>
-
-<!--<div>
-<h2>رد على الشكوى: {{ report.subject }}</h2>
-
-<form method="POST">
-    {% csrf_token %}
-    <div class="form-group">
-        <label for="message">الرد:</label>
-        <textarea name="message" id="message" class="form-control" required></textarea>
-    </div>
-    
-    <div class="form-group">
-        <label for="status">تغيير الحالة:</label>
-        <select name="status" id="status" class="form-control">
-            <option value="open" {% if report.status == 'open' %}selected{% endif %}>مفتوحة</option>
-            <option value="in_progress" {% if report.status == 'in_progress' %}selected{% endif %}>قيد المعالجة</option>
-            <option value="closed" {% if report.status == 'closed' %}selected{% endif %}>مغلقة</option>
-        </select>
-    </div>
-
-    <button type="submit" class="btn btn-primary">إرسال الرد</button>
-</form>-->
-
 
 <div class="container mt-5" style="max-width: 700px;">
     <div class="card shadow p-4">
-        <h3 class="mb-4 text-center text-dark">
-            رد على شكوى: 
-        </h3>
+        <h3 class="mb-1 text-center text-dark">رد على شكوى</h3>
+        <p class="text-center text-muted mb-4">{{ report.subject }} &middot; {{ report.get_category_display }} &middot; {{ report.user.username }}</p>
+
+        {% if triage and triage.status == 'done' %}
+        <div class="ai-panel mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="label"><i class="fas fa-wand-magic-sparkles"></i> الفرز الآلي</span>
+                <span class="prio prio-{{ triage.priority }}">{{ triage.get_priority_display }}</span>
+            </div>
+            <p class="mb-1">{{ triage.summary }}</p>
+            <p class="small text-muted mb-1">{{ triage.reason }}</p>
+            {% if triage.category_differs %}
+            <p class="small mb-1">التصنيف المقترح: <strong>{{ triage.get_suggested_category_display }}</strong> (اختار المستخدم: {{ report.get_category_display }})</p>
+            {% endif %}
+            {% if triage.flags %}
+            <div class="mt-1">{% for f in triage.flags %}<span class="flag">{{ f }}</span>{% endfor %}</div>
+            {% endif %}
+        </div>
+        {% elif triage and triage.status == 'failed' %}
+        <div class="alert alert-warning small">تعذّر الفرز الآلي لهذه الشكوى.</div>
+        {% endif %}
+        {% if ai_enabled %}
+        <form method="post" action="{% url 'triage:retriage' report.id %}" class="text-start mb-3">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="fas fa-rotate"></i> {% if triage %}إعادة الفرز{% else %}فرز بالذكاء الاصطناعي{% endif %}</button>
+        </form>
+        {% endif %}
         {% if report.attachment %}
         <div class="p-3 rounded" style="background-color: #e9f1ee;">
             <strong style="color: #0b4f35;">الملف المرفق:</strong><br>
@@ -70,14 +79,21 @@
             {% csrf_token %}
 
             <fieldset class="border p-3 mb-4">
-                <legend class="fw-bold" style="font-size: 1.2rem; color: #0b4f35;">شكوى المورد:</legend>
+                <legend class="fw-bold" style="font-size: 1.2rem; color: #0b4f35;">نص الشكوى:</legend>
                 <p class="text-dark" style="font-size: 1.1rem;">{{ report.description }}
                 </p>
             </fieldset>
 
             <div class="form-group mb-3">
                 <label for="message" class="form-label fw-bold">الرد:</label>
+                {% if triage.suggested_reply and not replies %}
+                <div class="small text-muted mb-1"><i class="fas fa-wand-magic-sparkles"></i> مسودة مقترحة من الذكاء الاصطناعي. راجعها وعدّلها قبل الإرسال.</div>
+                <textarea name="message" id="message" rows="6" class="form-control" required>{{ triage.suggested_reply }}</textarea>
+                <input type="hidden" name="ai_draft" value="{{ triage.suggested_reply }}">
+                <input type="hidden" name="used_ai_draft" value="1">
+                {% else %}
                 <textarea name="message" id="message" rows="5" class="form-control" placeholder="اكتب الرد هنا..." required></textarea>
+                {% endif %}
             </div>
 
             <div class="form-group mb-4">

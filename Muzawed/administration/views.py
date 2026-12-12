@@ -13,6 +13,10 @@ from order.models import Order
 from django.http import HttpRequest, HttpResponse
 from django.core.paginator import Paginator
 from django.db.models import Sum
+from django.contrib.auth.decorators import login_required
+from django.db.models import Case, IntegerField, When
+from triage.models import ReportTriage
+from triage.services import ai_enabled
 
 User = get_user_model()
 
@@ -321,18 +325,37 @@ def contact_messages_list_view(request):
 
 
 
+@login_required
 def report_list_view(request):
     if request.user.is_staff:
         reports = Report.objects.all()
     else:
         reports = Report.objects.filter(user=request.user)
 
+    # Open reports first, then by AI priority (urgent first), then newest.
+    priority_rank = Case(
+        When(triage__priority="urgent", then=0),
+        When(triage__priority="high", then=1),
+        When(triage__priority="normal", then=2),
+        When(triage__priority="low", then=3),
+        default=4,
+        output_field=IntegerField(),
+    )
+    status_rank = Case(When(status="closed", then=1), default=0, output_field=IntegerField())
+    reports = (
+        reports.select_related("user", "triage")
+        .annotate(priority_rank=priority_rank, status_rank=status_rank)
+        .order_by("status_rank", "priority_rank", "-created_at")
+    )
+
     return render(request, 'administration/reports/report_list.html', {
         'reports': reports,
-        'hide_header': True
+        'hide_header': True,
+        'ai_enabled': ai_enabled(),
     })
 
 
+@login_required
 def reply_to_report_view(request, report_id):
     report = get_object_or_404(Report, id=report_id)
 
@@ -356,11 +379,19 @@ def reply_to_report_view(request, report_id):
                 report.status = new_status
                 report.save()
     
+            if not message or not message.strip():
+                messages.error(request, 'لا يمكن إرسال رد فارغ.', 'alert-danger')
+                return redirect('administration:reply_to_report_view', report_id=report.id)
+
+            ai_draft = request.POST.get('ai_draft', '')
+            from_ai_draft = request.POST.get('used_ai_draft') == '1' and bool(ai_draft)
             report_reply = ReportReply(
                 report=report,
                 responder=responder,
                 message=message,
-                is_admin_reply=True  
+                is_admin_reply=True,
+                from_ai_draft=from_ai_draft,
+                ai_draft_edited=from_ai_draft and message.strip() != ai_draft.strip(),
             )
             Notification.objects.create(
                 recipient=report.user,
@@ -379,9 +410,12 @@ def reply_to_report_view(request, report_id):
             messages.error(request, 'حدث خطأ أثناء إرسال الرد، حاول مرة أخرى.', 'alert-danger')
 
 
+    triage = ReportTriage.objects.filter(report=report).first()
     return render(request, 'administration/reports/reply_to_report.html', {
         'report': report,
         'replies': replies,
+        'triage': triage,
+        'ai_enabled': ai_enabled(),
         'hide_header': True
 
     })

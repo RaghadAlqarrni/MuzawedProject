@@ -38,6 +38,9 @@ class ReportReply(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     is_admin_reply = models.BooleanField(default=False)
+    # Set when an admin started from the AI draft; edited tells whether they changed it.
+    from_ai_draft = models.BooleanField(default=False)
+    ai_draft_edited = models.BooleanField(default=False)
 
     def __str__(self):
         return f"رد على: {self.report.subject} من {self.responder}"

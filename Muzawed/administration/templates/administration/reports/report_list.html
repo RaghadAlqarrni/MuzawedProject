@@ -29,6 +29,14 @@
       margin-top: 5px;
     }
     
+    .prio { font-size: .75rem; font-weight: 700; border-radius: 6px; padding: .15rem .5rem; white-space: nowrap; }
+    .prio-urgent { background: #fde2e1; color: #a1251f; }
+    .prio-high { background: #fff1d6; color: #8a5a00; }
+    .prio-normal { background: #e8eef9; color: #284a8a; }
+    .prio-low { background: #e3f3ea; color: #1f6b44; }
+    .ai-summary { font-size: .85rem; color: #4b5b55; }
+    .reports-table td { vertical-align: middle; }
+    .report-desc { max-width: 420px; }
   </style>
   
 
@@ -39,9 +47,16 @@
     عرض الشكاوى
   </h2>
   
-<table class="table table-bordered">
+{% if request.user.is_staff %}
+<p class="text-center text-muted mb-3">
+  {% if ai_enabled %}الشكاوى مرتبة حسب الأولوية التي اقترحها الفرز الآلي، والقرار النهائي للفريق.{% else %}الفرز الآلي غير مفعّل على هذا الخادم.{% endif %}
+</p>
+{% endif %}
+<div class="table-responsive" style="margin-bottom: 110px;">
+<table class="table table-bordered reports-table">
     <thead>
         <tr>
+            {% if request.user.is_staff %}<th>الأولوية</th>{% endif %}
             <th>اسم المستخدم</th>
             <th>الرسالة</th>
             <th>الحالة</th>
@@ -52,8 +67,24 @@
     <tbody>
         {% for report in reports %}
             <tr>
+                {% if request.user.is_staff %}
+                <td>
+                    {% if report.triage and report.triage.status == 'done' %}
+                        <span class="prio prio-{{ report.triage.priority }}">{{ report.triage.get_priority_display }}</span>
+                    {% else %}
+                        <span class="text-muted small">-</span>
+                    {% endif %}
+                </td>
+                {% endif %}
                 <td>{{ report.user.username }}</td>
-                <td>{{ report.description }}</td>
+                <td class="report-desc">
+                    <strong>{{ report.subject }}</strong><br>
+                    {% if request.user.is_staff and report.triage.summary %}
+                        <span class="ai-summary"><i class="fas fa-wand-magic-sparkles"></i> {{ report.triage.summary }}</span>
+                    {% else %}
+                        {{ report.description|truncatewords:25 }}
+                    {% endif %}
+                </td>
                 <td>
                     {% if report.status == 'open' %}
                         مفتوحة
@@ -63,7 +94,7 @@
                         مغلقة
                     {% endif %}
                 </td>
-                <td>{{ report.created_at }}</td>
+                <td class="small">{{ report.created_at|date:"j M Y, H:i" }}</td>
                 <td>
                     {% if request.user.is_staff %}
                         <a href="{% url 'administration:reply_to_report_view' report.id %}">
@@ -80,9 +111,12 @@
                     {% endif %}
                 </td>
             </tr>
+        {% empty %}
+            <tr><td colspan="6" class="text-center text-muted">لا توجد شكاوى.</td></tr>
         {% endfor %}
     </tbody>
 </table>
+</div>
 <footer>
     <img src="{% static 'img/logo.svg' %}" alt="مزود">
     <span>© 2025 - لوحة تحكم الأدمن</span>
