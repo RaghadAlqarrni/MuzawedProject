@@ -52,10 +52,10 @@ class CartItem(models.Model):
 
 
     def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)  
-        self.refresh_from_db()  
-        self.subtotal = Decimal(self.quantity) * self.unit_price
-        super().save(*args, **kwargs)  
+        # Compute the subtotal before a single save (the old version saved twice,
+        # which broke CartItem.objects.create).
+        self.subtotal = Decimal(self.quantity) * Decimal(self.unit_price)
+        super().save(*args, **kwargs)
 
     def _str_(self):
         return f"{self.quantity} x {self.product.name} in Order {self.order.id}"

@@ -52,8 +52,10 @@
                                                     <div style="width: 100px;">
                                                         <h5 class="mb-0">{{item.subtotal}} ﷼</h5>
                                                     </div>
-                                                    <a href="{%url 'order:remove_from_cart_view' order.id item.id%}" style="color: #9e1818;"><i
-                                                            class="fas fa-trash-alt"></i></a>
+                                                    <form method="post" action="{% url 'order:remove_from_cart_view' order.id item.id %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-link p-0" style="color: #9e1818;" aria-label="حذف"><i class="fas fa-trash-alt"></i></button>
+                                                    </form>
                                                 </div>
                                             </div>
                                         </div>

@@ -395,7 +395,7 @@ def store_info_view(request:HttpRequest):
 
 def store_view(request: HttpRequest ):
 
-    supplier: SupplierProfile = SupplierProfile.objects.get(pk= request.GET.get('supplier_id'))
+    supplier: SupplierProfile = get_object_or_404(SupplierProfile, pk=request.GET.get('supplier_id') or 0)
     commercial_info = CommercialInfo.objects.filter(supplier=supplier).first()
     supply_details = SupplyDetails.objects.filter(supplier=supplier).first()
     # products = Product.objects.all()

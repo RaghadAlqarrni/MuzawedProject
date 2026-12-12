@@ -118,7 +118,10 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
-                <a href="#" id="delete-link" class="btn btn-danger">حذف</a>
+                <form method="post" id="delete-form" action="#" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">حذف</button>
+                </form>
             </div>
         </div>
     </div>
@@ -135,7 +138,7 @@
             var modal = $(this);
             modal.find('#product-name').text(productName);
             modal.find('#product-id').val(productId);
-            modal.find('#delete-link').attr('href', '/products/remove_product/' + productId ); 
+            modal.find('#delete-form').attr('action', '/products/remove_product/' + productId);
         });
     });
 </script>

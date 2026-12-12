@@ -13,7 +13,8 @@ from django.contrib import messages
 from django.db import transaction
 from django.db.models import F
 from accounts.models import ProfileBeneficiary, SupplierProfile
-from django.utils import timezone
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 
 # def cart_view(request:HttpRequest):
 #     items =Product.objects.all()
@@ -27,7 +28,7 @@ def cart_view(request: HttpRequest, order_id: int):
         messages.error(request, "يجب عليك تسجيل الدخول لعرض سلة التسوق الخاصة بك.", "alert-danger")
         return redirect("accounts:sign_in")
 
-    cart = get_object_or_404(Order, id=order_id)
+    cart = get_object_or_404(Order, id=order_id, beneficiary=request.user)
     items = cart.items.all()
 
     if not items:  # Check if the cart is empty
@@ -91,11 +92,11 @@ def add_to_cart_view(request: HttpRequest, product_id: int):
                 return redirect(reverse("products:product_details_view", kwargs={'product_id': product_id}) + f"?supplier_id={supplier_id}")
 
             # Try to get the existing cart item
-            cart_item = CartItem.objects.filter(order=cart, product=product).first()
+            cart_item = CartItem.objects.select_for_update().filter(order=cart, product=product).first()
             if cart_item:
-                # If the item exists, update the quantity
-                cart_item.quantity = F('quantity') + quantity
-                cart_item.save()  # The save() method now handles subtotal calculation
+                # The row is locked, so a plain addition is safe and keeps the subtotal correct.
+                cart_item.quantity += quantity
+                cart_item.save()
             else:
                 # If the item doesn't exist, create a new one
                 unit_price = product.price
@@ -112,10 +113,15 @@ def add_to_cart_view(request: HttpRequest, product_id: int):
     return redirect(reverse("supplier:store_view") + f"?supplier_id={supplier_id}")
 
 
+@login_required
+@require_POST
 def remove_from_cart_view(request:HttpRequest ,order_id, cartItem_id):
     try:
 
-        item = get_object_or_404(CartItem, id=cartItem_id)
+        item = get_object_or_404(
+            CartItem, id=cartItem_id, order_id=order_id,
+            order__beneficiary=request.user, order__in_cart=True,
+        )
         item.delete()  
         
 
@@ -143,6 +149,8 @@ def cart_orders_view(request):
     return render(request, 'order/cart_orders.html',context)
 
 
+@login_required
+@require_POST
 def delete_cart_order_view(request, order_id):
     """
     Deletes an entire order from the cart.
@@ -181,56 +189,51 @@ def supplier_orders_view(request):
     })
 
 
-def process_order(request, order_id):  
-    if not request.user.is_authenticated:
-        messages.error(request, "يجب عليك تسجيل الدخول لاتمام الطلب.", "alert-danger")
-        return redirect("accounts:sign_in")
-    try:
-        order = get_object_or_404(Order,pk=order_id)
+@login_required
+@require_POST
+def process_order(request, order_id):
+    """Check out a cart.
 
-        if request.method == 'POST':
-            # 1. Get Payment Method
-            payment_method = request.POST.get('payment_method')
+    Cash and deferred orders are placed straight away. Card orders are placed
+    with a pending payment and the customer is sent to the Moyasar page; the
+    payment is marked complete only after the server verifies it with Moyasar.
+    """
+    order = get_object_or_404(Order, pk=order_id, beneficiary=request.user, in_cart=True)
+    payment_method = request.POST.get('payment_method')
 
-            # 2. Access Cart Items from the Order
-            cart_items = order.items.all()  # Assuming 'items' is the related_name in your CartItem model
-            total_amount = order.total 
-        
-            # 3. Stock Check
-            out_of_stock_items = []
-            for item in cart_items:
-                if item.product.stock < item.quantity:
-                    out_of_stock_items.append(item.product.name)
+    allowed = {Payment.MethodChoices.CASH, Payment.MethodChoices.CREDIT}
+    supply_details = getattr(order.supplier, 'supply_details', None)
+    if supply_details and supply_details.late_payment_options:
+        allowed.add(Payment.MethodChoices.DEFERRED)
+    if payment_method not in allowed:
+        messages.error(request, "طريقة الدفع غير متاحة لهذا الطلب.", "alert-danger")
+        return redirect('order:cart_view', order.id)
 
-            if out_of_stock_items:
-                error_message = "المنتجات التالية غير متوفرة بالكمية المطلوبة: " + ", ".join(out_of_stock_items)
-                messages.error(request, error_message)
-                return redirect('order:cart_view' ,order.id)  # Redirect back to cart
+    with transaction.atomic():
+        items = list(order.items.select_related('product').select_for_update())
+        if not items:
+            messages.error(request, "السلة فارغة.", "alert-danger")
+            return redirect('order:cart_view', order.id)
 
-            # 4. Create Payment Object (if stock is sufficient)
-            payment = Payment(
-                order=order,
-                payment_method=payment_method,
-                total_amount=total_amount,  # Use the order's total
-            )
-            payment.save()
+        out_of_stock = [item.product.name for item in items if item.product.stock < item.quantity]
+        if out_of_stock:
+            messages.error(request, "المنتجات التالية غير متوفرة بالكمية المطلوبة: " + ", ".join(out_of_stock))
+            return redirect('order:cart_view', order.id)
 
-            for item in cart_items:
-                product = item.product
-                product.stock -= item.quantity
-                product.save()
+        for item in items:
+            Product.objects.filter(pk=item.product_id).update(stock=F('stock') - item.quantity)
 
-            order.in_cart=False
-            order.save()
+        Payment.objects.create(order=order, payment_method=payment_method, total_amount=order.total)
+        order.in_cart = False
+        order.save(update_fields=['in_cart', 'updated_at'])
 
-            messages.success(request, "تم اتمام الطلب بنجاح!")
-    except Exception as error :
-        messages.error(request, "حدث خطأ اثناء محاولة الوصول للعربة")
-        print(error)
-        return redirect('order:cart_orders_view')
-    return redirect('order:cart_orders_view')
+    if payment_method == Payment.MethodChoices.CREDIT:
+        return redirect('payment:payment_page', order_id=order.id)
 
-    return render(request,'order/cart_orders.html')
+    messages.success(request, "تم اتمام الطلب بنجاح!")
+    return redirect('order:beneficiary_orders_view')
+
+
 
 
  
@@ -393,10 +396,11 @@ def supplier_order_detail(request, order_id):
 #        'actions_disabled': actions_disabled
 #    })
 
+@login_required
 def beneficiary_orders_view(request):
-    
-    current_orders = Order.objects.filter(status='processing')  # Replace with your actual filter
-    closed_orders = Order.objects.filter(status='closed')    # Replace with your actual filter
+    my_orders = Order.objects.filter(beneficiary=request.user, in_cart=False)
+    current_orders = my_orders.filter(status__in=['open', 'processing'])
+    closed_orders = my_orders.filter(status='closed')
 
     context = {
         'current_orders': current_orders,

@@ -60,9 +60,10 @@
                   <a href="{% url 'order:cart_view' order.id %}" class="btn btn-outline-custom mt-2 btn-sm">
                     <i class="bi bi-eye me-1"></i> عرض التفاصيل / إتمام الشراء
                   </a>
-                  <a href="{% url 'order:delete_cart_order_view' order.id %}" class="btn btn-outline-danger mt-2 btn-sm">
-                    <i class="bi bi-trash me-1"></i> حذف الطلب
-                  </a>
+                  <form method="post" action="{% url 'order:delete_cart_order_view' order.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger mt-2 btn-sm"><i class="bi bi-trash me-1"></i> حذف الطلب</button>
+                  </form>
                 </div>
               </div>
             </div>

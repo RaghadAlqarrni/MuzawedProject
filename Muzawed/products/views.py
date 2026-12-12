@@ -7,7 +7,20 @@ from accounts.models import SupplierProfile
 from supplier.models import City
 from .models import Product
 from django.http import Http404, HttpRequest,HttpResponse
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from notification.models import Notification
+
+
+def get_owned_product(request, product_id):
+    """Return the product only if it belongs to the signed-in supplier, else 404.
+
+    Products are linked to a supplier through the supplier's delivery cities.
+    """
+    supplier = getattr(request.user, "supplier", None)
+    if supplier is None:
+        raise Http404("Not a supplier")
+    return get_object_or_404(Product, pk=product_id, City__suppliers=supplier)
 
                        
 def add_product_view(request):
@@ -24,7 +37,6 @@ def add_product_view(request):
             category = request.POST.get('category')
             subcategory = request.POST.get('subcategory')
             city_id = request.POST.get('city')  
-            print(city_id)
 
             # Handle the image upload
             image = request.FILES.get('image')
@@ -43,8 +55,11 @@ def add_product_view(request):
                 subcategory=subcategory,
             )
 
-            if city_id:
-                product.City = City.objects.get(id=city_id) 
+            supplier = getattr(request.user, "supplier", None)
+            if supplier is None or not city_id:
+                messages.error(request, "يجب اختيار مدينة من مدن التوصيل الخاصة بك.", "alert-danger")
+                return redirect("products:stock_view")
+            product.City = get_object_or_404(City, id=city_id, suppliers=supplier)
             # Save the product to the database
             product.save()
             Notification.objects.create(
@@ -91,9 +106,11 @@ def add_product_view(request):
                    "unit":unit ,
                    "subcategories":subcategories,"covered_cities":covered_cities})
 
+@login_required
+@require_POST
 def remove_product_view(request:HttpRequest , product_id):
     try:
-        product = get_object_or_404(Product, pk=product_id)
+        product = get_owned_product(request, product_id)
         product.delete()
         Notification.objects.create(
                                  recipient=request.user,
@@ -111,9 +128,10 @@ def remove_product_view(request:HttpRequest , product_id):
         return redirect('main:index_view')
 
 
+@login_required
 def update_product_view(request: HttpRequest, product_id):
     try:
-        product = get_object_or_404(Product, pk=product_id)
+        product = get_owned_product(request, product_id)
 
         if request.method == 'POST':
             product.name = request.POST.get('name')
