@@ -16,9 +16,10 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from django.urls import path,include
+from django.conf import settings
 from django.conf.urls.static import static
-from . import settings
+from django.urls import include, path, re_path
+from django.views.static import serve
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -30,5 +31,12 @@ urlpatterns = [
     path('supplier/', include('supplier.urls')),
     path('administration/', include('administration.urls')),
     path('payment/', include('payment.urls')),
-    path('support/', include('support.urls'))
-]+ static(settings.MEDIA_URL,document_root=settings.MEDIA_ROOT)
+    path('support/', include('support.urls')),
+    path('triage/', include('triage.urls')),
+]
+
+# Uploaded files: served by Django in development, or in a small demo deployment when SERVE_MEDIA is on.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+elif settings.SERVE_MEDIA:
+    urlpatterns += [re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT})]
