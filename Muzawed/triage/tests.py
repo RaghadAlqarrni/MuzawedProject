@@ -110,5 +110,15 @@ class TriageAdminTests(TestCase):
     def test_creating_a_report_works_without_ai_key(self):
         self.client.login(username="truck", password=PASSWORD)
         with self.captureOnCommitCallbacks(execute=True):
-            self.client.post(reverse("support:create_report"), {"category": "product", "subject": "s", "description": "d"})
+            self.client.post(reverse("support:create_report"), {"category": "product", "subject": "s", "description": "وصل الطلب ناقصًا ونحتاج حلًا سريعًا"})
         self.assertEqual(Report.objects.count(), 3)
+
+
+class ReportFormTests(TestCase):
+    def test_short_description_shows_an_error_and_keeps_input(self):
+        User.objects.create_user("t2", "t2@ex.com", PASSWORD)
+        self.client.login(username="t2", password=PASSWORD)
+        response = self.client.post(reverse("support:create_report"), {"category": "product", "subject": "عنوان", "description": "قصير"})
+        self.assertContains(response, "20 حرفًا على الأقل")
+        self.assertContains(response, 'value="عنوان"')
+        self.assertFalse(Report.objects.exists())

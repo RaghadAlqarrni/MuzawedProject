@@ -1,3 +1,4 @@
+from decimal import Decimal, InvalidOperation
 from django.views.decorators.http import require_POST
 from django.shortcuts import render, redirect
 from django.contrib import messages
@@ -121,99 +122,85 @@ def store_status_handler(request):
     return redirect('main:index_view')
 
 
-def our_suppliers_view(request):
-    suppliers = SupplierProfile.objects.all()
-    products = Product.objects.all()
+def _price(value):
+    try:
+        price = Decimal(value)
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+    return price if price >= 0 else None
 
-    # Get filter parameters from the request
+
+def our_suppliers_view(request):
+    """Browse approved suppliers and their products.
+
+    Only suppliers whose request was accepted are listed. Cities are matched by
+    name because every supplier has its own City rows.
+    """
+    accepted = SupplierProfile.RequestStatusChoises.ACCEPTED
+    suppliers = SupplierProfile.objects.filter(status=accepted)
+    products = Product.objects.filter(City__suppliers__status=accepted).select_related("City").distinct()
+
     category = request.GET.get('category')
-    min_price = request.GET.get('min_price')
-    max_price = request.GET.get('max_price')
+    min_price = _price(request.GET.get('min_price'))
+    max_price = _price(request.GET.get('max_price'))
     delivery_type = request.GET.get('delivery_type')
     city = request.GET.get('city')
-    search_query = request.GET.get('q')
+    search_query = (request.GET.get('q') or '').strip()[:100]
 
-    user_city_name = request.user.customer.city if request.user.is_authenticated and hasattr(request.user, 'customer') and request.user.customer.city else None
+    customer = getattr(request.user, 'customer', None) if request.user.is_authenticated else None
+    user_city_name = customer.city if customer and customer.city else None
 
-    # exclude suppliers with only fast delivery and mismatched cities
+    # Suppliers who only deliver fast (same city) cannot serve customers in other cities.
     if user_city_name:
-        
-            user_city = City.objects.get(city=user_city_name)
-            suppliers_to_exclude = SupplierProfile.objects.filter(
-                supply_details__delivery_service='fast'
-            ).exclude(cities_covered=user_city)
+        fast_only_elsewhere = SupplierProfile.objects.filter(
+            supply_details__delivery_service='fast'
+        ).exclude(cities_covered__city=user_city_name)
+        suppliers = suppliers.exclude(id__in=fast_only_elsewhere.values_list('id', flat=True))
+        products = products.exclude(City__suppliers__in=fast_only_elsewhere)
 
-            # Exclude suppliers and products
-            suppliers = suppliers.exclude(id__in=suppliers_to_exclude.values_list('id', flat=True))
-            products = products.exclude(City__suppliers__in=suppliers_to_exclude)
-
-           
-            
-
-    # Apply filters
-    if category:
+    if category in Product.ProductCategory.values:
         products = products.filter(category=category)
-
-    if min_price:
+    if min_price is not None:
         products = products.filter(price__gte=min_price)
-
-    if max_price:
+    if max_price is not None:
         products = products.filter(price__lte=max_price)
 
-    if delivery_type:
-        if delivery_type == 'fast':
-            # Filter for fast delivery *and* matching city
-            if user_city_name:
-                try:
-                    user_city = City.objects.get(city=user_city_name)
-                    products = products.filter(
-                        Q(City__suppliers__supply_details__delivery_service='fast') |
-                        Q(City__suppliers__supply_details__delivery_service='both'),
-                        City=user_city  # Ensure the product's city matches the user's city
-                    )
-                except City.DoesNotExist:
-                    # Handle the case where the user's city doesn't exist
-                    products = Product.objects.none()  # No results if city doesn't exist
-            else:
-                # If no user city, show no results
-                products = Product.objects.none()
-
-        elif delivery_type == 'shipping':
+    if delivery_type == 'fast':
+        if user_city_name:
             products = products.filter(
-                Q(City__suppliers__supply_details__delivery_service='shipping') |
-                Q(City__suppliers__supply_details__delivery_service='both')
+                Q(City__suppliers__supply_details__delivery_service='fast') |
+                Q(City__suppliers__supply_details__delivery_service='both'),
+                City__city=user_city_name,
             )
         else:
-            products = products.filter(City__suppliers__supply_details__delivery_service=delivery_type)
+            products = Product.objects.none()
+    elif delivery_type == 'shipping':
+        products = products.filter(
+            Q(City__suppliers__supply_details__delivery_service='shipping') |
+            Q(City__suppliers__supply_details__delivery_service='both')
+        )
 
     if city:
-        products = products.filter(City__id=city)
+        products = products.filter(City__id=city) if city.isdigit() else products.filter(City__city=city)
 
-    # Apply search *after* filters
     if search_query:
-        products = products.filter(
-            Q(name__icontains=search_query) | Q(description__icontains=search_query)
-        )
+        products = products.filter(Q(name__icontains=search_query) | Q(description__icontains=search_query))
         suppliers = suppliers.filter(
             Q(user__username__icontains=search_query) | Q(commercial_info__store_name__icontains=search_query)
         )
 
-
-    # Group products by supplier
     supplier_products = {}
-    for product in products:
-        for supplier in product.City.suppliers.all():  # Iterate through suppliers
-            if supplier not in supplier_products:
-                supplier_products[supplier] = []
-            supplier_products[supplier].append(product)
+    for product in products.prefetch_related("City__suppliers"):
+        for supplier in product.City.suppliers.all():
+            if supplier.status == accepted:
+                supplier_products.setdefault(supplier, []).append(product)
 
-    # Prepare context
     context = {
         'suppliers': suppliers,
         'supplier_products': supplier_products,
         'categories': Product.ProductCategory.choices,
         'selected_categories': request.GET.getlist('category'),
-        'covered_cities': City.objects.all(),
+        'covered_cities': City.CityChoices.choices,
         'request': request,
         'product_categories': Product.ProductCategory.choices,
     }

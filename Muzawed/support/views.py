@@ -14,8 +14,8 @@ from .models import Report, ReportReply
 
 @login_required
 def create_report(request):
+    form = ReportForm(request.POST or None, request.FILES or None)
     if request.method == "POST":
-        form = ReportForm(request.POST, request.FILES)
         if form.is_valid():
             report = form.save(commit=False)
             report.user = request.user
@@ -28,11 +28,14 @@ def create_report(request):
                 message=f'تم استلام بلاغك بعنوان "{report.subject}". سنتواصل معك قريبًا.',
             )
 
-            messages.success(request, "تم إرسال الشكوى بنجاح.", "alert-success")
+            messages.success(request, "تم إرسال الشكوى بنجاح، وستصلك الردود في صفحة شكاواي.", "alert-success")
+            return redirect("support:view_report")
 
-        return redirect("support:create_report")
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error, "alert-danger")
 
-    return render(request, "reports/create_report.html")
+    return render(request, "reports/create_report.html", {"form": form})
 
 
 @login_required

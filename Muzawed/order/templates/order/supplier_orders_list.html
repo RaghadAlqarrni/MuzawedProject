@@ -105,9 +105,11 @@
             {% endif %}
           </td>
           <td>
-            {% if order.payments.all %}
+            {% if order.awaiting_card_payment %}
+              <span class="badge bg-warning text-dark">بطاقة: بانتظار الدفع</span>
+            {% elif order.payments.all %}
               <span class="badge bg-secondary">
-                {{ order.payments.all.0.get_payment_method_display }}
+                {{ order.latest_payment.get_payment_method_display }}{% if order.latest_payment.status == 'completed' %} ✓{% endif %}
               </span>
             {% else %}
               <span class="text-muted">غير مدفوعة</span>

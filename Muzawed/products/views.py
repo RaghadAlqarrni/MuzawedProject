@@ -234,6 +234,11 @@ def stock_view(request:HttpRequest):
 def product_details_view(request:HttpRequest,product_id):
     try:
         product = get_object_or_404(Product, pk=product_id)
+        sellers = product.City.suppliers.all() if product.City_id else SupplierProfile.objects.none()
+        visible = sellers.filter(status=SupplierProfile.RequestStatusChoises.ACCEPTED).exists()
+        owns = request.user.is_authenticated and sellers.filter(user=request.user).exists()
+        if not (visible or owns or request.user.is_staff):
+            raise Http404
         related_products = product.get_related_products(supplier_id=request.GET.get('supplier_id'))
 
 

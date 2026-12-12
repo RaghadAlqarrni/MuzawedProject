@@ -153,12 +153,14 @@
   </script>
 
 
+{% if request.user.customer %}
 <a href="{% url 'order:cart_orders_view' %}"           
    class="btn btn-light shadow rounded-circle position-fixed d-flex justify-content-center align-items-center"
-   style="bottom: 40px; left: 50px; width: 60px; height: 60px; z-index: 1050; border: 2px solid #1F3F2E;" 
-   id="cartButton">
+   style="bottom: 24px; left: 20px; width: 60px; height: 60px; z-index: 1050; border: 2px solid #1F3F2E;" 
+   id="cartButton" aria-label="سلة التسوق" title="سلة التسوق">
    <i class="bi bi-cart" style="font-size: 1.5rem; color: #1F3F2E;"></i>
 </a>
+{% endif %}
 
 
 <main class="mt-4">

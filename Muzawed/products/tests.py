@@ -34,3 +34,14 @@ class ProductOwnershipTests(TestCase):
         self.client.post(reverse("products:update_product_view", args=[self.product.id]), {"name": "hacked", "price": "1", "stock": "1"})
         self.product.refresh_from_db()
         self.assertNotEqual(self.product.name, "hacked")
+
+
+class VisibilityTests(TestCase):
+    def test_pending_supplier_store_and_products_are_hidden(self):
+        from accounts.models import SupplierProfile
+        supplier, product = make_supplier("pend", status=SupplierProfile.RequestStatusChoises.PENDING)
+        self.assertEqual(self.client.get(reverse("supplier:store_view") + f"?supplier_id={supplier.id}").status_code, 404)
+        response = self.client.get(reverse("products:product_details_view", args=[product.id]))
+        self.assertEqual(response.status_code, 302)  # the view turns 404s into a redirect home
+        self.client.login(username="pend", password=PASSWORD)
+        self.assertEqual(self.client.get(reverse("supplier:store_view") + f"?supplier_id={supplier.id}").status_code, 200)

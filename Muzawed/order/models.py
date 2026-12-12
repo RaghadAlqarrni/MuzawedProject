@@ -34,6 +34,21 @@ class Order(models.Model):
     
 
     @property
+    def latest_payment(self):
+        return self.payments.order_by("-created_at").first()
+
+    @property
+    def awaiting_card_payment(self):
+        """A card order that has not been confirmed by Moyasar yet."""
+        payment = self.latest_payment
+        return bool(payment and payment.payment_method == "credit" and payment.status != "completed")
+
+    def restock(self):
+        """Return the items' quantities to stock (used when an order is rejected or deleted)."""
+        for item in self.items.all():
+            Product.objects.filter(pk=item.product_id).update(stock=models.F("stock") + item.quantity)
+
+    @property
     def total(self):
         total = 0
         for item in self.items.all():  

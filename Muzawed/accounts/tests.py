@@ -121,13 +121,13 @@ class PrivateUploadTests(TestCase):
     def test_html_attachment_is_rejected(self):
         self.client.login(username="owner", password=PASSWORD)
         evil = SimpleUploadedFile("photo.png", b"<html><script>alert(1)</script></html>", content_type="image/png")
-        self.client.post(reverse("support:create_report"), {"category": "product", "subject": "s", "description": "d", "attachment": evil})
+        self.client.post(reverse("support:create_report"), {"category": "product", "subject": "s", "description": "وصل الطلب ناقصًا ونحتاج حلًا سريعًا", "attachment": evil})
         self.assertFalse(Report.objects.exists())
 
     def test_report_attachment_access(self):
         self.client.login(username="owner", password=PASSWORD)
         pdf = SimpleUploadedFile("receipt.pdf", PDF, content_type="application/pdf")
-        self.client.post(reverse("support:create_report"), {"category": "payment", "subject": "s", "description": "d", "attachment": pdf})
+        self.client.post(reverse("support:create_report"), {"category": "payment", "subject": "s", "description": "وصل الطلب ناقصًا ونحتاج حلًا سريعًا", "attachment": pdf})
         report = Report.objects.get()
         self.assertTrue(report.attachment.path.startswith(self.private))
         url = reverse("support:report_attachment", args=[report.id])

@@ -400,7 +400,11 @@ def store_info_view(request:HttpRequest):
 
 def store_view(request: HttpRequest ):
 
-    supplier: SupplierProfile = get_object_or_404(SupplierProfile, pk=request.GET.get('supplier_id') or 0)
+    supplier_id = request.GET.get('supplier_id', '')
+    supplier: SupplierProfile = get_object_or_404(SupplierProfile, pk=int(supplier_id) if supplier_id.isdigit() else 0)
+    is_owner = request.user.is_authenticated and supplier.user_id == request.user.id
+    if supplier.status != SupplierProfile.RequestStatusChoises.ACCEPTED and not (is_owner or request.user.is_staff):
+        raise Http404
     commercial_info = CommercialInfo.objects.filter(supplier=supplier).first()
     supply_details = SupplyDetails.objects.filter(supplier=supplier).first()
     # products = Product.objects.all()

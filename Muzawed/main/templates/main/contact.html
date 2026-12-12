@@ -14,22 +14,23 @@
     </div>
 
     <div class="col-lg-6 col-md-7 mb-4">
-      <form method="post" novalidate class="p-4 shadow-sm rounded-4 bg-white">
+      <form method="post" novalidate id="contactForm" class="p-4 shadow-sm rounded-4 bg-white">
         {% csrf_token %}
 
         <div class="mb-3">
           <label for="email" class="form-label">البريد الإلكتروني</label>
-          <input type="email" class="form-control rounded-3" id="email" name="email" required>
+          <input type="email" class="form-control rounded-3" id="email" name="email" value="{{ request.POST.email|default:'' }}" maxlength="254" autocomplete="email" required>
         </div>
 
         <div class="mb-3">
           <label for="subject" class="form-label">الموضوع</label>
-          <input type="text" class="form-control rounded-3" id="subject" name="subject" required>
+          <input type="text" class="form-control rounded-3" id="subject" name="subject" value="{{ request.POST.subject|default:'' }}" maxlength="200" required>
         </div>
 
         <div class="mb-3">
           <label for="message" class="form-label">الرسالة</label>
-          <textarea class="form-control rounded-3" id="message" name="message" rows="4" required minlength="10"></textarea>
+          <textarea class="form-control rounded-3" id="message" name="message" rows="4" required minlength="10" maxlength="5000">{{ request.POST.message|default:'' }}</textarea>
+          <div class="form-text">10 أحرف على الأقل.</div>
         </div>
 
         <div class="text-center">

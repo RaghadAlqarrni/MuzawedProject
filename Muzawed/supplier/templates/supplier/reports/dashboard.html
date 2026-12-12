@@ -55,7 +55,7 @@
         <td class="prodA clickable">{{ row.product__name }}</td>
 
 
-        <td>${{ row.total_revenue|floatformat:2 }}</td>
+        <td>{{ row.total_revenue|floatformat:2 }} ﷼</td>
         <td>{{ row.total_quantity }}</td>
         <td class="clientA">{{ row.client_name }}</td>
       </tr>
@@ -68,5 +68,4 @@
   </table>
 </div>
 
-<script src="{% static 'js/main.js' %}"></script>
 {% endblock %}

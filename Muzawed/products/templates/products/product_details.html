@@ -34,7 +34,7 @@
 
                     <div class="mb-3">
                         <span class="h5">{{ product.price }} ﷼</span>
-                        <span class="text-muted">/ لكل قطعة</span>
+                        <span class="text-muted">/ {{ product.get_unit_display }}</span>
                     </div>
 
                     <p>
@@ -86,49 +86,36 @@
 
 <script>
     $(document).ready(function () {
-        let stock = parseInt($('#product-stock').val());
-        let minOrderQuantity = parseInt($('#product-min-order-quantity').val());
+        const stock = parseInt($('#product-stock').val(), 10);
+        const minOrderQuantity = Math.max(parseInt($('#product-min-order-quantity').val(), 10) || 1, 1);
+        const hint = $('<div class="small text-danger mt-2" role="status" aria-live="polite"></div>').insertAfter('#add-to-cart-btn');
         let count = minOrderQuantity;
         $('#counter').val(count);
 
-        $('#increment').click(function () {
-            if (stock >= count + 1) {
-                count++;
-                $('#counter').val(count);
-            } else {
-                alert(" هذه اكثر كمية يمكن طلبها");
-            }
-            $('#counter').val(count); 
-        });
+        function setCount(value) {
+            hint.text('');
+            if (value > stock) { hint.text('الكمية المتوفرة ' + stock + ' فقط.'); value = stock; }
+            if (value < minOrderQuantity) { hint.text('أقل كمية للطلب هي ' + minOrderQuantity + '.'); value = minOrderQuantity; }
+            count = value;
+            $('#counter').val(count);
+        }
 
-        $('#decrement').click(function () {
-            if (count > minOrderQuantity) {
-                count--;
-                $('#counter').val(count);
-            }
-            $('#counter').val(count); // Update the counter after decrementing
-        });
+        $('#increment').on('click', function () { setCount(count + 1); });
+        $('#decrement').on('click', function () { setCount(count - 1); });
+        $('#counter').on('change', function () { setCount(parseInt($(this).val(), 10) || minOrderQuantity); });
 
-        $('#add-to-cart-btn').click(function (event) {
+        if (stock <= 0) {
+            $('#add-to-cart-btn').addClass('disabled').attr('aria-disabled', 'true').text('غير متوفر حاليًا');
+        }
+
+        $('#add-to-cart-btn').on('click', function (event) {
             event.preventDefault();
-
-            let productId = $(this).data('product-id');
-            let quantity = parseInt($('#counter').val());
-            const urlParams = new URLSearchParams(window.location.search);
-            const supplierId = urlParams.get('supplier_id');
-
-            let addToCartUrl = `/order/add_to_cart/${productId}/?quantity=${quantity}&supplier_id=${supplierId}`;
-
-            console.log("productId:", productId);
-            console.log("quantity:", quantity);
-            console.log("supplierId:", supplierId);
-            console.log("addToCartUrl:", addToCartUrl);
-
-            window.location.href = addToCartUrl;
-            console.log("Redirecting to:", addToCartUrl); // Add this line
+            if (stock <= 0) return;
+            const supplierId = new URLSearchParams(window.location.search).get('supplier_id') || '';
+            const productId = $(this).data('product-id');
+            window.location.href = '/order/add_to_cart/' + productId + '/?quantity=' + count + '&supplier_id=' + encodeURIComponent(supplierId);
         });
     });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 {%endblock%}

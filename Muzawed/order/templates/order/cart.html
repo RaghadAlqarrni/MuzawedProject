@@ -113,9 +113,9 @@
                                         
                                             
                                         
-                                            <div class="d-flex justify-content-between mb-4">
-                                                <p class="mb-2">المجموع (شامل ضريبة القيمة المضافة)</p>
-                                                <p class="mb-2">{{order.total}} ﷼</p>
+                                            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-4">
+                                                <p class="mb-2 text-wrap">المجموع <small>(شامل ضريبة القيمة المضافة)</small></p>
+                                                <p class="mb-2 fw-bold text-nowrap">{{order.total}} ﷼</p>
                                             </div>
                                         
                                             <button type="submit" class="btn-primary-custom w-100 text-center ">
@@ -140,7 +140,6 @@
 
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     $(document).ready(function () {
         $('input[name="paymentMethod"]').change(function () {
