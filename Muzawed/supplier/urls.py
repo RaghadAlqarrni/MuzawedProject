@@ -5,6 +5,7 @@ from . import views
 app_name = "supplier"
 
 urlpatterns = [
+    path('documents/<int:info_id>/<str:kind>/', views.commercial_document_view, name='commercial_document'),
     path("supplier-details/", views.supplier_details, name="supplier_details"),
     path("add_city/", views.add_city_view, name="add_city_view"),
     path('delete_city/<int:city_id>/', views.delete_city_view, name='delete_city_view'),

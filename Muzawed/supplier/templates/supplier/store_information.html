@@ -111,19 +111,19 @@
                                 <p><strong>السجل التجاري:</strong>
 
                                     {% if commercial_info.registration_document %}
-                                    <a href="{{ commercial_info.registration_document.url }}" target="_blank"
+                                    <a href="{% url 'supplier:commercial_document' commercial_info.id 'registration_document' %}" target="_blank"
                                         class="btn btn-sm btn-outline-primary">عرض</a>
                                     {% else %} لا يوجد {% endif %}
                                 </p>
                                 <p><strong>رخصة:</strong>
                                     {% if commercial_info.license_document %}
-                                    <a href="{{ commercial_info.license_document.url }}" target="_blank"
+                                    <a href="{% url 'supplier:commercial_document' commercial_info.id 'license_document' %}" target="_blank"
                                         class="btn btn-sm btn-outline-primary">عرض</a>
                                     {% else %} لا يوجد {% endif %}
                                 </p>
                                 <p><strong>شهادة ضريبية:</strong>
                                     {% if commercial_info.tax_certificate %}
-                                    <a href="{{ commercial_info.tax_certificate.url }}" target="_blank"
+                                    <a href="{% url 'supplier:commercial_document' commercial_info.id 'tax_certificate' %}" target="_blank"
                                         class="btn btn-sm btn-outline-primary">عرض</a>
                                     {% else %} لا يوجد {% endif %}
                                 </p>

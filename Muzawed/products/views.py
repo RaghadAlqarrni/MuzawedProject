@@ -10,6 +10,7 @@ from django.http import Http404, HttpRequest,HttpResponse
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from notification.models import Notification
+from main.security import checked_image
 
 
 def get_owned_product(request, product_id):
@@ -39,7 +40,7 @@ def add_product_view(request):
             city_id = request.POST.get('city')  
 
             # Handle the image upload
-            image = request.FILES.get('image')
+            image = checked_image(request, 'image')
 
             # Create a new Product instance
             product:Product = Product(
@@ -144,8 +145,9 @@ def update_product_view(request: HttpRequest, product_id):
             product.category = request.POST.get('category')
             product.subcategory = request.POST.get('subcategory')
 
-            if "image" in request.FILES:
-                product.image = request.FILES["image"]
+            new_image = checked_image(request, "image")
+            if new_image:
+                product.image = new_image
 
             # Save the product to the database
             product.save()

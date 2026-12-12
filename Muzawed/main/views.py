@@ -1,3 +1,4 @@
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.urls import reverse
@@ -9,6 +10,7 @@ from datetime import datetime
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from .models import Contact
+from .security import client_ip, hit, is_limited
 from products.models import Product, City
 import json
 from support.models import Report
@@ -44,14 +46,19 @@ def index_view(request):
 
 def contact_view(request):
     if request.method == 'POST':
-        email = request.POST.get('email')
-        subject = request.POST.get('subject')
-        message = request.POST.get('message')
+        email = (request.POST.get('email') or '').strip()
+        subject = (request.POST.get('subject') or '').strip()
+        message = (request.POST.get('message') or '').strip()
+        ip = client_ip(request)
 
-        if not (email and subject and message):
+        if is_limited('contact', ip, limit=5):
+            messages.error(request, 'أرسلت عدة رسائل مؤخرًا. حاول مرة أخرى بعد ساعة.')
+        elif not (email and subject and message):
             messages.error(request, 'جميع الحقول مطلوبة.')
-        elif len(message.strip()) < 10:
+        elif len(message) < 10:
             messages.error(request, 'الرسالة يجب أن تحتوي على 10 أحرف على الأقل.')
+        elif len(subject) > 200 or len(message) > 5000 or len(email) > 254:
+            messages.error(request, 'أحد الحقول طويل جدًا.')
         else:
             try:
                 validate_email(email)
@@ -59,6 +66,7 @@ def contact_view(request):
                 messages.error(request, 'صيغة البريد الإلكتروني غير صحيحة.')
                 return render(request, 'main/contact.html')
 
+            hit('contact', ip, window=3600)
             Contact.objects.create(
                 user=request.user if request.user.is_authenticated else None,
                 email=email,
@@ -78,40 +86,39 @@ def about_view(request):
 
 
 @login_required
+@login_required
+@require_POST
 def store_status_handler(request):
-    if request.method == 'POST':
-        supplier_profile = request.user.supplier
-
-        supply_details, _ = SupplyDetails.objects.get_or_create(supplier=supplier_profile)
-
-        from_date = request.POST.get('available_from')
-        to_date = request.POST.get('available_to')
-
-
-        supply_details.unavailable_from = None
-        supply_details.unavailable_to = None
-
-        if from_date and to_date:
-            try:
-         
-                from_dt = datetime.strptime(from_date, "%Y-%m-%dT%H:%M")
-                to_dt = datetime.strptime(to_date, "%Y-%m-%dT%H:%M")
-
-               
-                supply_details.unavailable_from = from_dt
-                supply_details.unavailable_to = to_dt
-
-                messages.success(request, f"تم حفظ فترة التوقف من {from_dt} إلى {to_dt} بنجاح.")
-            except ValueError:
-                messages.error(request, "صيغة التاريخ غير صحيحة. الرجاء التحقق من المدخلات.")
-        else:
-            messages.info(request, "تمت إزالة فترات التوقف.")
-
-        supply_details.save()
+    """Save or clear the period when a supplier's store is closed."""
+    supplier_profile = getattr(request.user, 'supplier', None)
+    if supplier_profile is None:
+        messages.error(request, "هذه الخاصية للموردين فقط.", "alert-danger")
         return redirect('main:index_view')
 
-    return redirect('main:index_view')
+    supply_details, _ = SupplyDetails.objects.get_or_create(supplier=supplier_profile)
+    from_date = request.POST.get('available_from')
+    to_date = request.POST.get('available_to')
+    supply_details.unavailable_from = None
+    supply_details.unavailable_to = None
 
+    if from_date and to_date:
+        try:
+            from_dt = timezone.make_aware(datetime.strptime(from_date, "%Y-%m-%dT%H:%M"))
+            to_dt = timezone.make_aware(datetime.strptime(to_date, "%Y-%m-%dT%H:%M"))
+        except ValueError:
+            messages.error(request, "صيغة التاريخ غير صحيحة. الرجاء التحقق من المدخلات.")
+            return redirect('main:index_view')
+        if to_dt <= from_dt:
+            messages.error(request, "يجب أن يكون تاريخ النهاية بعد تاريخ البداية.")
+            return redirect('main:index_view')
+        supply_details.unavailable_from = from_dt
+        supply_details.unavailable_to = to_dt
+        messages.success(request, f"تم حفظ فترة التوقف من {from_dt:%Y-%m-%d %H:%M} إلى {to_dt:%Y-%m-%d %H:%M}.")
+    else:
+        messages.info(request, "تمت إزالة فترات التوقف.")
+
+    supply_details.save()
+    return redirect('main:index_view')
 
 
 def our_suppliers_view(request):

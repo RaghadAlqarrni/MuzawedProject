@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render, reverse
+from main.security import private_file_response
 from notification.models import Notification
 
 from django.db import transaction
@@ -64,3 +66,13 @@ def view_reports(request):
     return render(request, "reports/report_list.html", {
         "reports": reports
     })
+
+
+
+@login_required
+def report_attachment_view(request, report_id):
+    """A report's attachment is visible to the person who filed it and to staff."""
+    report = get_object_or_404(Report, pk=report_id)
+    if not (request.user.is_staff or report.user_id == request.user.id):
+        raise Http404
+    return private_file_response(report.attachment, f"report-{report.id}-attachment")

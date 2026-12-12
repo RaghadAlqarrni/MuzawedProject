@@ -1,7 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
+from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+from main.security import checked_image, private_file_response
 from django.db import transaction
 from .forms import CitiesForm, CommercialInfoForm
 from .models import City, SupplyDetails , CommercialInfo,Day
@@ -124,6 +128,7 @@ def add_city_view(request: HttpRequest):
 
     return redirect("main:index_view") 
 
+@require_POST
 def delete_city_view(request: HttpRequest, city_id: int):
     
     if request.user.is_authenticated:
@@ -207,7 +212,7 @@ def update_supply_details_view(request: HttpRequest):
                     delivery_service = request.POST.get('delivery_service')
                     supply_sector = request.POST.get('supply_sector')
                     # Handle the image upload
-                    logo = request.FILES.get('logo')
+                    logo = checked_image(request, 'logo')
 
                     # Clear fast_service_details if delivery_service is not 'fast' or 'both'
                     if delivery_service != 'fast' and delivery_service != 'both':
@@ -302,7 +307,7 @@ def supply_request_view(request: HttpRequest):
                         order_lead_time_days = request.POST.get('order_lead_time_days')
                         delivery_service = request.POST.get('delivery_service')
                         supply_sector = request.POST.get('supply_sector')
-                        logo = request.FILES.get('logo')
+                        logo = checked_image(request, 'logo')
                         if not fast_service_details:
                             fast_service_details = None  
 
@@ -518,3 +523,18 @@ def report_product_performance(request):
     }
     return render(request, "supplier/reports/product_performance.html", context)
 
+
+
+
+COMMERCIAL_DOCUMENTS = {"registration_document", "license_document", "tax_certificate"}
+
+
+@login_required
+def commercial_document_view(request: HttpRequest, info_id: int, kind: str):
+    """Commercial documents are visible only to the supplier who uploaded them and to staff."""
+    if kind not in COMMERCIAL_DOCUMENTS:
+        raise Http404
+    info = get_object_or_404(CommercialInfo, pk=info_id)
+    if not (request.user.is_staff or info.supplier.user_id == request.user.id):
+        raise Http404
+    return private_file_response(getattr(info, kind), f"{kind.replace('_', '-')}-{info.supplier_id}")

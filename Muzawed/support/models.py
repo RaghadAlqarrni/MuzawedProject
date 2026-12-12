@@ -1,3 +1,4 @@
+from main.security import RandomName, private_storage, validate_document
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -19,7 +20,7 @@ class Report(models.Model):
     category = models.CharField(max_length=20, choices=CategoryChoices.choices, default=CategoryChoices.OTHER)
     subject = models.CharField(max_length=100)
     description = models.TextField()
-    attachment = models.FileField(upload_to='report_attachments/', null=True, blank=True)
+    attachment = models.FileField(upload_to=RandomName('report_attachments'), storage=private_storage, validators=[validate_document], null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     status = models.CharField(max_length=20,choices=StatusChoices.choices,default=StatusChoices.OPEN)
@@ -33,7 +34,7 @@ class ReportReply(models.Model):
     report = models.ForeignKey(Report, on_delete=models.CASCADE, related_name='replies')
     responder = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
     message = models.TextField()
-    attachment = models.FileField(upload_to='reply_attachments/', null=True, blank=True)
+    attachment = models.FileField(upload_to=RandomName('reply_attachments'), storage=private_storage, validators=[validate_document], null=True, blank=True)
     reply_to = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='child_replies')
 
     created_at = models.DateTimeField(auto_now_add=True)

@@ -64,13 +64,15 @@
       </div>
       <div class="modal-body">
         هل أنت متأكد أنك تريد حذف حسابك؟ سيتم حذف جميع بياناتك بشكل نهائي.
+        <form id="delete-account-form" action="{% url 'accounts:delete_supplier_account' %}" method="POST" class="mt-3">
+          {% csrf_token %}
+          <label for="delete-password" class="form-label">للتأكيد، أدخل كلمة المرور</label>
+          <input type="password" id="delete-password" name="password" class="form-control" autocomplete="current-password" required>
+        </form>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
-        <form action="{% url 'accounts:delete_supplier_account' %}" method="POST">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-danger">نعم، حذف الحساب</button>
-        </form>
+        <button type="submit" form="delete-account-form" class="btn btn-danger">نعم، حذف الحساب</button>
       </div>
     </div>
   </div>

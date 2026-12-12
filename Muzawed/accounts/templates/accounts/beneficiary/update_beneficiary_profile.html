@@ -28,13 +28,8 @@
         </div>
 
         <div class="form-floating">
-          <input type="text" class="form-control" id="floatingInput" name="contact_info" required value="{{ request.user.profilebeneficiary.contact_info }}">
+          <input type="text" class="form-control" id="floatingInput" name="contact_info" required value="{{ profile.contact_info }}">
           <label for="floatingInput">Contact Info</label>
-      </div>
-      
-      <div class="form-floating">
-          <input type="text" class="form-control" id="floatingInput" name="address" required value="{{ request.user.profilebeneficiary.address }}">
-          <label for="floatingInput">Address</label>
       </div>
       
 

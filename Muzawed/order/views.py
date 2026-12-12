@@ -1,3 +1,4 @@
+import logging
 from django.utils import timezone
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
@@ -15,6 +16,8 @@ from django.db.models import F
 from accounts.models import ProfileBeneficiary, SupplierProfile
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+
+logger = logging.getLogger('muzawed.orders')
 
 # def cart_view(request:HttpRequest):
 #     items =Product.objects.all()
@@ -107,8 +110,8 @@ def add_to_cart_view(request: HttpRequest, product_id: int):
             messages.success(request, "تمت إضافة المنتج إلى العربة بنجاح", "alert-success")
 
     except Exception as e:
-        print(e)
-        messages.error(request, f"حدث خطأ أثناء إضافة المنتج: {e}", "alert-danger")
+        logger.exception("add to cart failed product=%s", product_id)
+        messages.error(request, "حدث خطأ أثناء إضافة المنتج، حاول مرة أخرى.", "alert-danger")
 
     return redirect(reverse("supplier:store_view") + f"?supplier_id={supplier_id}")
 

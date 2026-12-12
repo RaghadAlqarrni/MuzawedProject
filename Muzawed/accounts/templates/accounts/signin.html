@@ -7,7 +7,7 @@
 
   <h2>تسجيل دخول </h2>
 
-  <form class="d-flex flex-column gap-3 w-50" action="{% url 'accounts:sign_in' %}{% if 'next' in request.GET %}?next={{request.GET.next}}{% endif %}" method="POST">
+  <form class="d-flex flex-column gap-3 w-50" action="{% url 'accounts:sign_in' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" method="POST">
       {% csrf_token %}
       
 
@@ -52,18 +52,19 @@
             <div class="card p-4" style="width: 100%; max-width: 400px;">
                 <h2 class="text-center mb-4">تسجيل دخول</h2>
 
-                <form class="d-flex flex-column gap-3" action="{% url 'accounts:sign_in' %}{% if 'next' in request.GET %}?next={{request.GET.next}}{% endif %}" method="POST">
+                <form class="d-flex flex-column gap-3" action="{% url 'accounts:sign_in' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" method="POST">
                     {% csrf_token %}
                     
                     <div class="form-floating">
-                        <input type="text" class="form-control" id="floatingInput" placeholder="username" name="username">
+                        <input type="text" class="form-control" id="floatingInput" placeholder="username" name="username" value="{{ username|default:'' }}" autocomplete="username" required>
                         <label for="floatingInput">اسم المستخدم</label>
                     </div>
 
                     <div class="form-floating">
-                        <input type="password" class="form-control" id="floatingPassword" placeholder="Password" name="password">
+                        <input type="password" class="form-control" id="floatingPassword" placeholder="Password" name="password" autocomplete="current-password" required>
                         <label for="floatingPassword">كلمة المرور</label>
                     </div>
+                    <a href="{% url 'accounts:password_reset' %}" class="small text-decoration-none">نسيت كلمة المرور؟</a>
 
                     <button class="btn btn-primary-custom w-100 py-2" type="submit">تسجيل دخول</button>
                 </form>

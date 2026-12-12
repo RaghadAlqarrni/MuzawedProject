@@ -1,3 +1,4 @@
+from main.security import RandomName, private_storage, validate_document, validate_image
 from django.db import models
 from accounts.models import SupplierProfile
 
@@ -18,7 +19,7 @@ class Day(models.Model):
     
 class SupplyDetails(models.Model):
     supplier =models.OneToOneField(SupplierProfile,on_delete=models.CASCADE, related_name="supply_details")
-    logo = models.ImageField(upload_to="supplier_logos/", null=True, blank=True)
+    logo = models.ImageField(upload_to=RandomName("supplier_logos"), validators=[validate_image], null=True, blank=True)
     supply_sector = models.CharField(
         max_length=50,
         choices=[
@@ -98,13 +99,16 @@ class CommercialInfo(models.Model):
     store_description = models.TextField()
     # Legal Docs
     registration_document = models.FileField(
-        upload_to="Media/commercial_documents/", null=True, blank=True
+        upload_to=RandomName("commercial_documents"), storage=private_storage,
+        validators=[validate_document], null=True, blank=True,
     )
     license_document = models.FileField(
-        upload_to="Media/commercial_documents/", null=True, blank=True
+        upload_to=RandomName("commercial_documents"), storage=private_storage,
+        validators=[validate_document], null=True, blank=True,
     )
     tax_certificate = models.FileField(
-        upload_to="Media/commercial_documents/", null=True, blank=True
+        upload_to=RandomName("commercial_documents"), storage=private_storage,
+        validators=[validate_document], null=True, blank=True,
     )
 
     # Bank Details

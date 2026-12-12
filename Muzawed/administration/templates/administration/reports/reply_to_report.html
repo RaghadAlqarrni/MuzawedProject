@@ -69,7 +69,7 @@
         {% if report.attachment %}
         <div class="p-3 rounded" style="background-color: #e9f1ee;">
             <strong style="color: #0b4f35;">الملف المرفق:</strong><br>
-            <a href="{{ report.attachment.url }}" target="_blank" class="btn btn-outline-light btn-sm mt-2" style="background-color: #0b4f35;">
+            <a href="{% url 'support:report_attachment' report.id %}" target="_blank" class="btn btn-outline-light btn-sm mt-2" style="background-color: #0b4f35;">
                 عرض / تحميل الملف
             </a>
         </div>

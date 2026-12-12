@@ -1,0 +1,9 @@
+مرحبًا {{ user.get_full_name|default:user.get_username }}،
+
+طلب أحدهم تعيين كلمة مرور جديدة لحسابك في مزود. إذا كنت أنت، افتح الرابط التالي:
+
+{{ protocol }}://{{ domain }}{% url 'accounts:password_reset_confirm' uidb64=uid token=token %}
+
+الرابط يعمل مرة واحدة وينتهي بعد ٣ أيام. إذا لم تطلب ذلك فتجاهل هذه الرسالة وستبقى كلمة مرورك كما هي.
+
+فريق مزود

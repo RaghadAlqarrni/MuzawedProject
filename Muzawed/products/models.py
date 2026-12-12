@@ -1,3 +1,4 @@
+from main.security import RandomName, validate_image
 from django.db import models
 
 # Create your models here.
@@ -70,7 +71,7 @@ class Product(models.Model):
     description = models.TextField(blank=True)  
     price = models.DecimalField(max_digits=10, decimal_places=2)
     stock = models.IntegerField()
-    image = models.ImageField(upload_to='product-img/' ,blank=True )
+    image = models.ImageField(upload_to=RandomName('product-img'), validators=[validate_image], blank=True)
     min_stock_alert = models.IntegerField(default=0)
     min_order_quantity = models.IntegerField(default=1)  
     unit = models.CharField(max_length=20, choices=Unit.choices)

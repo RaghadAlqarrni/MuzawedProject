@@ -90,9 +90,7 @@
               {% endif %}
               <li><hr class="dropdown-divider"></li>
               <li>
-                <a class="dropdown-item d-flex align-items-center justify-content-center gap-2 text-danger my-2" href="{% url 'accounts:log_out' %}?next={{ request.path }}">
-                  <i class="bi bi-box-arrow-right"></i> تسجيل الخروج
-                </a>
+                <form method="post" action="{% url 'accounts:log_out' %}" class="m-0">{% csrf_token %}<button type="submit" class="dropdown-item d-flex align-items-center justify-content-center gap-2 text-danger my-2 w-100 border-0 bg-transparent"><i class="bi bi-box-arrow-right"></i> تسجيل الخروج</button></form>
               </li>
             </ul>
           </div>

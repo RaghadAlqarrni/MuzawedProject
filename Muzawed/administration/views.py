@@ -17,6 +17,10 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Case, IntegerField, When
 from triage.models import ReportTriage
 from triage.services import ai_enabled
+from django.views.decorators.http import require_POST
+import logging
+
+logger = logging.getLogger('muzawed.admin')
 
 User = get_user_model()
 
@@ -57,7 +61,7 @@ def dashboard(request):
         print(f'in_progress is: {in_progress_count}')
         
     except Exception as e:
-        print(f"Error in dashboard view: {e}")
+        logger.exception("dashboard error")
         messages.error(request, "حدث خطأ أثناء تحميل لوحة التحكم.")
         new_suppliers = []
         new_suppliers_count = 0
@@ -134,7 +138,8 @@ def supplier_detail_view(request, supplier_id):
         except SupplierProfile.DoesNotExist:
             messages.error(request, "المورد غير موجود.")
         except Exception as e:
-            messages.error(request, f"حدث خطأ: {str(e)}")
+            logger.exception("admin view error")
+            messages.error(request, "حدث خطأ. تم تسجيل المشكلة.")
 
     return render(request, 'administration/supplier/supplier_detail.html', {
         'supplier': supplier,
@@ -159,7 +164,8 @@ def supplier_requests_list(request):
         return render(request, 'administration/supplier/supplier_requests.html', {'suppliers': pending_suppliers,  'hide_header': True})
 
     except Exception as e:
-        messages.error(request, f"حدث خطأ أثناء جلب بيانات الموردين: {e}")
+        logger.exception("admin view error")
+        messages.error(request, "حدث خطأ أثناء جلب بيانات الموردين. تم تسجيل المشكلة.")
         return redirect("main:index_view")
 
 
@@ -192,13 +198,15 @@ def supplier_request_detail(request, supplier_id):
         return render(request, 'administration/supplier/supplier_request_detail.html', context)
 
     except Exception as e:
-        messages.error(request, f"حدث خطأ أثناء تحميل تفاصيل المورد: {e}")
+        logger.exception("admin view error")
+        messages.error(request, "حدث خطأ أثناء تحميل تفاصيل المورد. تم تسجيل المشكلة.")
         
         return redirect("administration:supplier_requests_view")
 
 
 
 
+@require_POST
 def approve_supplier_view(request, supplier_id):
     """
     Approves and activates a supplier's account for admin users.
@@ -217,12 +225,14 @@ def approve_supplier_view(request, supplier_id):
         messages.success(request, "تم قبول المورد وتفعيل الحساب بنجاح.")
         return redirect("administration:supplier_request_detail", supplier_id=supplier.id)
     except Exception as e:
-        messages.error(request, f"حدث خطأ أثناء قبول المورد: {e}")
+        logger.exception("admin view error")
+        messages.error(request, "حدث خطأ أثناء قبول المورد. تم تسجيل المشكلة.")
         return redirect("administration:supplier_requests_list")
 
 
 
 
+@require_POST
 def reject_supplier_view(request, supplier_id):
     """
     Rejects a supplier's request and deactivates the account, with an optional rejection reason.
@@ -233,7 +243,7 @@ def reject_supplier_view(request, supplier_id):
 
     try:
         supplier = get_object_or_404(SupplierProfile, id=supplier_id)
-        rejection_reason = request.POST.get('reason', 'تم الرفض من قبل الإدارة.')
+        rejection_reason = (request.POST.get('reason') or 'تم الرفض من قبل الإدارة.').strip()[:1000]
 
         supplier.status = SupplierProfile.RequestStatusChoises.REJECTED
         supplier.rejection_reason = rejection_reason
@@ -243,7 +253,8 @@ def reject_supplier_view(request, supplier_id):
         messages.success(request, "تم رفض المورد.")
         return redirect("administration:supplier_request_detail", supplier_id=supplier.id)
     except Exception as e:
-        messages.error(request, f"حدث خطأ أثناء رفض المورد: {e}")
+        logger.exception("admin view error")
+        messages.error(request, "حدث خطأ أثناء رفض المورد. تم تسجيل المشكلة.")
         return redirect("administration:supplier_requests_list")
 
 
@@ -292,7 +303,8 @@ def beneficiary_detail_view(request, beneficiary_id):
         except ProfileBeneficiary.DoesNotExist:
             messages.error(request, "المستفيد غير موجود.")
         except Exception as e:
-            messages.error(request, f"حدث خطأ: {str(e)}")
+            logger.exception("admin view error")
+            messages.error(request, "حدث خطأ. تم تسجيل المشكلة.")
 
     return render(request, 'administration/beneficiary/beneficiary_detail.html', {
         'beneficiary': beneficiary
@@ -406,7 +418,7 @@ def reply_to_report_view(request, report_id):
         
 
         except Exception as e:
-            print(f"Error while replying to report {report.id}: {e}")
+            logger.exception("reply error report=%s", report.id)
             messages.error(request, 'حدث خطأ أثناء إرسال الرد، حاول مرة أخرى.', 'alert-danger')
 
 
@@ -481,7 +493,8 @@ def order_detail_view(request, order_id):
 #        })
 #
 #    except Exception as e:
-#        messages.error(request, f"حدث خطأ أثناء جلب بيانات الطلبات: {e}")
+#        logger.exception("admin view error")
+#        messages.error(request, "حدث خطأ أثناء جلب بيانات الطلبات.")
 #        return redirect("main:index_view")
 #    
 #

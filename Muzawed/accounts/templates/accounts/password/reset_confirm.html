@@ -1,0 +1,24 @@
+{% extends 'main/base.html' %}
+{% block title %}كلمة مرور جديدة{% endblock %}
+{% block content %}
+<div class="container my-5" dir="rtl"><div class="row justify-content-center"><div class="col-md-6 col-lg-5">
+<div class="card p-4 shadow-sm border-0 rounded-4">
+{% if validlink %}
+<h3 class="mb-3">اختر كلمة مرور جديدة</h3>
+<form method="post" novalidate>{% csrf_token %}
+  {% for field in form %}
+  <div class="mb-3">
+    <label for="{{ field.id_for_label }}" class="form-label">{% if forloop.first %}كلمة المرور الجديدة{% else %}تأكيد كلمة المرور{% endif %}</label>
+    <input type="password" name="{{ field.html_name }}" id="{{ field.id_for_label }}" class="form-control" autocomplete="new-password" required>
+    {% for e in field.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-primary-custom w-100 py-2">حفظ كلمة المرور</button>
+</form>
+{% else %}
+<h3 class="mb-2">انتهت صلاحية الرابط</h3>
+<p class="text-muted">روابط الاستعادة تعمل مرة واحدة وتنتهي بعد ٣ أيام.</p>
+<a href="{% url 'accounts:password_reset' %}" class="btn btn-primary-custom">طلب رابط جديد</a>
+{% endif %}
+</div></div></div></div>
+{% endblock %}

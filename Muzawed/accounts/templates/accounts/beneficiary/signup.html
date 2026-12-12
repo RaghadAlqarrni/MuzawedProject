@@ -9,27 +9,27 @@
       {% csrf_token %}
       
       <div class="form-floating">
-        <input type="email" class="form-control" id="floatingInput" placeholder="name@example.com" name="email" required>
+        <input type="email" class="form-control" id="floatingInput" placeholder="name@example.com" name="email" value="{{ form.data.email|default:'' }}" required>
         <label for="floatingInput">عنوان البريد الإلكتروني  </label>
       </div>
 
       <div class="form-floating">
-          <input type="text" class="form-control" id="floatingInput" placeholder="Username" name="username" required>
+          <input type="text" class="form-control" id="floatingInput" placeholder="Username" name="username" value="{{ form.data.username|default:'' }}" required>
           <label for="floatingInput">اسم المستخدم</label>
       </div>
 
       <div class="form-floating">
-          <input type="text" class="form-control" id="floatingInput" placeholder="First name" name="first_name" required>
+          <input type="text" class="form-control" id="floatingInput" placeholder="First name" name="first_name" value="{{ form.data.first_name|default:'' }}" required>
           <label for="floatingInput">اسم الأول</label>
       </div>
 
       <div class="form-floating">
-          <input type="text" class="form-control" id="floatingInput" placeholder="Last name" name="last_name" required>
+          <input type="text" class="form-control" id="floatingInput" placeholder="Last name" name="last_name" value="{{ form.data.last_name|default:'' }}" required>
           <label for="floatingInput">اسم الأخير</label>
       </div>
 
       <div class="form-floating">
-        <input type="text" class="form-control" id="floatingInput" placeholder="contact_info" name="contact_info" required>
+        <input type="text" class="form-control" id="floatingInput" placeholder="contact_info" name="contact_info" value="{{ form.data.contact_info|default:'' }}" required>
         <label for="floatingInput">معلومات التواصل</label>
     </div>
 
@@ -52,7 +52,7 @@
     
 
       <div class="form-floating">
-        <input type="password" class="form-control" id="floatingPassword" placeholder="Password" name="password" required>
+        <input type="password" class="form-control" id="floatingPassword" placeholder="Password" name="password" autocomplete="new-password" minlength="8" required>
         <label for="floatingPassword">رقم السري</label>
     </div>
     
@@ -86,27 +86,27 @@
             {% csrf_token %}
 
             <div class="form-floating">
-              <input type="email" class="form-control" id="floatingInput" placeholder="name@example.com" name="email" required>
+              <input type="email" class="form-control" id="floatingInput" placeholder="name@example.com" name="email" value="{{ form.data.email|default:'' }}" required>
               <label for="floatingInput">عنوان البريد الإلكتروني</label>
             </div>
 
             <div class="form-floating">
-                <input type="text" class="form-control" id="floatingUsername" placeholder="Username" name="username" required>
+                <input type="text" class="form-control" id="floatingUsername" placeholder="Username" name="username" value="{{ form.data.username|default:'' }}" required>
                 <label for="floatingUsername">اسم المستخدم</label>
             </div>
 
             <div class="form-floating">
-                <input type="text" class="form-control" id="floatingFirstName" placeholder="First name" name="first_name" required>
+                <input type="text" class="form-control" id="floatingFirstName" placeholder="First name" name="first_name" value="{{ form.data.first_name|default:'' }}" required>
                 <label for="floatingFirstName">الاسم الأول</label>
             </div>
 
             <div class="form-floating">
-                <input type="text" class="form-control" id="floatingLastName" placeholder="Last name" name="last_name" required>
+                <input type="text" class="form-control" id="floatingLastName" placeholder="Last name" name="last_name" value="{{ form.data.last_name|default:'' }}" required>
                 <label for="floatingLastName">الاسم الأخير</label>
             </div>
 
             <div class="form-floating">
-              <input type="text" class="form-control" id="floatingContact" placeholder="contact_info" name="contact_info" required>
+              <input type="text" class="form-control" id="floatingContact" placeholder="contact_info" name="contact_info" value="{{ form.data.contact_info|default:'' }}" required>
               <label for="floatingContact">معلومات التواصل</label>
             </div>
 
@@ -127,7 +127,7 @@
             </div>
 
             <div class="form-floating">
-              <input type="password" class="form-control" id="floatingPassword" placeholder="Password" name="password" required>
+              <input type="password" class="form-control" id="floatingPassword" placeholder="Password" name="password" autocomplete="new-password" minlength="8" required>
               <label for="floatingPassword">كلمة المرور</label>
             </div>
 
