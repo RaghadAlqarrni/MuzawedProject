@@ -1,5 +1,6 @@
 from main.security import RandomName, private_storage, validate_document, validate_image
 from django.db import models
+from django.templatetags.static import static
 from accounts.models import SupplierProfile
 
 class Day(models.Model):
@@ -57,7 +58,7 @@ class SupplyDetails(models.Model):
     def logo_url(self):
         if self.logo:
             return self.logo.url
-        return "/static/images/placeholder.svg"
+        return static("images/placeholder.svg")
 
     def __str__(self):
         return (

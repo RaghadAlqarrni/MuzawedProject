@@ -47,6 +47,25 @@ I went through the views with Claude Code looking for the problems a payments co
 | Secret key in the code, `DEBUG = True` | Unsafe to deploy | Settings come from environment variables and the app refuses to start in production without a secret key |
 | A 1 MB logo on every page, and uploaded files (including a user's attachment) committed to git | Slow pages, repo noise | Logo images resized (1,066 KB to 273 KB, same look), uploads ignored by git |
 
+### Second pass: treating it as a live product
+
+A second review looked at every view from an attacker's side and walked through the site as a customer, a supplier and an admin on desktop and phone.
+
+| Problem | Impact | Fix |
+| --- | --- | --- |
+| Any supplier could open, accept, reject or delete another supplier's orders | Sabotage between competitors, data leak | Orders are looked up only within the signed-in supplier's own orders |
+| Supplier account deletion ran on a GET request | A link on any website could delete a signed-in supplier's account | POST only, with the password re-entered |
+| Visiting the supplier profile pages created a supplier profile for any customer | Customers could unlock supplier features | Profiles are never created implicitly |
+| Unapproved and rejected suppliers were listed and could sell | Unvetted sellers on the marketplace | Only accepted suppliers appear; their stores and products are hidden otherwise |
+| Add-to-cart accepted a product from another supplier, ignored stock and created empty orders | Wrong orders sent to suppliers | Product, supplier, stock and account type are checked |
+| Commercial documents and complaint attachments were public URLs, and any file type was accepted | Leaked registration documents; stored XSS through an uploaded HTML file | Private storage behind permission checks; PDF, JPG and PNG only, checked by content |
+| The suppliers page crashed for signed-in customers once two suppliers covered the same city | Main browsing page down | Cities matched by name; bad filter values ignored |
+| Unpaid card orders looked like normal orders to suppliers | Goods delivered without payment | Shown as awaiting payment and cannot be accepted until Moyasar confirms; rejected or deleted orders return their stock |
+| No password rules, no lockout, open redirects, GET logout | Account takeover risk | Password validation, lockout after 5 failures, safe redirects, POST logout, password reset |
+| Known vulnerabilities in Pillow and python-dotenv | 79 advisories | Upgraded; `pip-audit` is clean |
+
+UX fixes from the walkthrough: customers were sent to `/supplier/` after signing in, the complaint form silently refused short descriptions, the cart total was cut off on phones, Bootstrap's script loaded twice (breaking dropdowns), a script error on the contact page, a sideways scroll on the home page, wrong units on the product page, and blocking browser alerts.
+
 ## AI support triage
 
 When a food business or supplier opens a support report, Claude reads it and returns:
@@ -76,7 +95,7 @@ cd Muzawed
 python manage.py test
 ```
 
-25 tests cover product ownership, cart and checkout access, payment-method rules, stock, Moyasar verification (tampered status, amount, currency, order id, reused payment id), the payment callback, and the AI triage (prompt contents, no personal data, output validation, API failure, priority sorting, draft tracking, staff-only re-run). The Moyasar API and Claude are replaced by fakes, so the tests need no keys or network.
+51 tests cover product ownership, cart and checkout access, supplier order access, marketplace visibility, stock, payment-method rules, Moyasar verification (tampered status, amount, currency, order id, reused payment id), the payment callback, sign-up validation, account safety (deletion, implicit profiles, lockout, redirects, password reset), private uploads, security headers, and the AI triage (prompt contents, no personal data, output validation, API failure, priority sorting, draft tracking, staff-only re-run). The Moyasar API and Claude are replaced by fakes, so the tests need no keys or network.
 
 ## Stack
 
@@ -93,9 +112,13 @@ source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r ../requirements.txt
 cp .env.example .env              # set DJANGO_DEBUG=true; add Moyasar test keys and ANTHROPIC_API_KEY if you have them
 python manage.py migrate
-python manage.py createsuperuser
+python manage.py seed_demo        # demo suppliers, products and a food business; prints the password
 python manage.py runserver
 ```
+
+## Deploying
+
+Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, the `PG*` database settings, `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD`, the Moyasar live keys, `ANTHROPIC_API_KEY`, and `TRUSTED_PROXY_COUNT=1` behind one reverse proxy (see `Muzawed/.env.example`). Keep `DJANGO_DEBUG` unset. Run `migrate`, `createcachetable` and `collectstatic`, then start Gunicorn (`gunicorn Muzawed.wsgi`). `media/` and `private_media/` need persistent storage. Schedule `python manage.py triage_reports` if you want a safety net for reports that failed triage, and turn on `DJANGO_HSTS_SECONDS` once the domain is HTTPS only.
 
 ## What I would do differently
 
