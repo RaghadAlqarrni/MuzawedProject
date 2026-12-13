@@ -1,7 +1,7 @@
 {% extends 'main/base.html' %}
 {% load static %}
 {% load custom_tags %}
-{% block title %}طلب توريد{% endblock %}
+{% block title %}{{ commercial_info.store_name|default:"متجر المورد" }} - مزوّد{% endblock %}
 {% block ref %}
 <link rel="stylesheet" href="{% static 'css/products_style.css' %}">
 <link rel="stylesheet" href="{% static 'css/store_style.css' %}">
