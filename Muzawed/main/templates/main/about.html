@@ -1,51 +1,30 @@
 {% extends 'main/base.html' %}
-{% load static %}
-{% block title %}عن مزود{% endblock %}
-
+{% block title %}عن مزوّد{% endblock %}
 {% block content %}
+<div class="container page" style="max-width: 780px;">
+  <h1 class="mb-3">عن مزوّد</h1>
+  <p class="fs-5 text-muted mb-5">مزوّد سوق إلكتروني يربط المشاريع الغذائية الصغيرة، مثل عربات الطعام والمطابخ المنزلية والمقاهي، بموردين محليين للخضار والألبان والدواجن. بدأ مشروعَ تخرّج جماعيًا في معسكر برمجي عام ٢٠٢٥، وأُعيد بناؤه في ٢٠٢٦.</p>
 
+  <section class="mb-4">
+    <h2 class="h4">لماذا يحتاجه صاحب المشروع</h2>
+    <p>صاحب عربة الطعام يشتري يوميًا كميات صغيرة من عدة موردين، وغالبًا عبر الهاتف وبأسعار غير واضحة. في مزوّد يرى الأسعار والحد الأدنى للطلب ومدة التجهيز لكل مورد في صفحة واحدة، ويطلب من سلة منفصلة لكل مورد.</p>
+  </section>
 
-<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-<script>AOS.init();</script>
+  <section class="mb-4">
+    <h2 class="h4">كيف نوثّق الموردين</h2>
+    <p>يقدّم المورد سجله التجاري وبياناته البنكية والمدن التي يغطيها. لا يظهر متجره حتى يراجع فريقنا الطلب ويقبله، ويمكن إيقاف أي مورد إذا تكررت الشكاوى عليه.</p>
+  </section>
 
-<div class="container py-5" style="max-width: 1000px;">
+  <section class="mb-4">
+    <h2 class="h4">البلاغات</h2>
+    <p>إذا وصل طلب ناقص أو تالف، يرفع صاحب المشروع بلاغًا من حسابه. يصنّف مساعد ذكي البلاغ حسب الأولوية ويقترح ردًا أوليًا، ثم يراجعه موظف قبل إرساله.</p>
+  </section>
 
+  <div class="notice mb-4">هذا موقع تجريبي: أسماء الموردين والأسعار وهمية، والدفع في وضع الاختبار ولا تُسحب أي مبالغ.</div>
 
-    <h2 class="fw-bold text-center mb-3" data-aos="fade-up" data-aos-delay="200">عن مزود</h2>
-    <p class="text-center text-muted mb-5" style="font-size: 1.1rem;" data-aos="fade-up" data-aos-delay="400">
-        مزود هي منصة إلكترونية سعودية تهدف إلى تمكين أصحاب المشاريع الغذائية الصغيرة من الوصول إلى موردين محليين بسهولة، دون وسطاء، وبجودة عالية وسعر منافس.
-    </p>
-    <div class="text-center mb-4" data-aos="fade-up" data-aos-duration="1000">
-        <img src="{% static 'img/man.png' %}" alt="شخص يرحب" style="max-width: 300px;">
-    </div>
-
-
-    <div class="row text-center">
-        <div class="col-md-4 mb-4" data-aos="zoom-in" data-aos-delay="100">
-            <div class="p-4 bg-white shadow-sm rounded-4 h-100">
-                <span class="material-symbols-outlined" style="font-size: 48px; color: #1F3F2E;">flag</span>
-                <h5 class="fw-bold mt-3">هدفنا</h5>
-                <p class="text-muted">تعزيز الاقتصاد المحلي من خلال دعم الموردين وربطهم بأصحاب المشاريع الغذائية الطموحين.</p>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-4" data-aos="zoom-in" data-aos-delay="250">
-            <div class="p-4 bg-white shadow-sm rounded-4 h-100">
-                <span class="material-symbols-outlined" style="font-size: 48px; color: #1F3F2E;">star</span>
-                <h5 class="fw-bold mt-3">تميزنا</h5>
-                <p class="text-muted">سهولة الوصول، شفافية في التعامل، ونظام مباشر يربط المورد بالمستفيد بدون عمولات أو تعقيدات.</p>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-4" data-aos="zoom-in" data-aos-delay="400">
-            <div class="p-4 bg-white shadow-sm rounded-4 h-100">
-                <span class="material-symbols-outlined" style="font-size: 48px; color: #1F3F2E;">diversity_3</span>
-                <h5 class="fw-bold mt-3">رسالتنا</h5>
-                <p class="text-muted">دعم المشاريع الغذائية الناشئة عبر تسهيل الحصول على المواد الخام والمنتجات المحلية بسهولة وموثوقية.</p>
-            </div>
-        </div>
-    </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'main:our_suppliers' %}" class="btn btn-leaf">تصفّح المنتجات</a>
+    <a href="{% url 'main:contact_view' %}" class="btn btn-line">تواصل معنا</a>
+  </div>
 </div>
-
 {% endblock %}

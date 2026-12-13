@@ -1,0 +1,23 @@
+{% extends 'main/base.html' %}
+{% block title %}مصادر الصور - مزوّد{% endblock %}
+{% block content %}
+<div class="container page">
+  <h1 class="mb-2">مصادر صور المنتجات</h1>
+  <p class="text-muted mb-4">صور المنتجات في هذا الموقع التجريبي صور حقيقية من ويكيميديا كومنز، مستخدمة وفق رخصها. قصصناها إلى نسبة ٤:٣ وصغّرنا حجمها، دون أي تعديل آخر.</p>
+  <div class="panel p-0 px-3 overflow-auto">
+    <table class="credits" dir="ltr">
+      <thead><tr><th scope="col">Photo</th><th scope="col">Author</th><th scope="col">Licence</th></tr></thead>
+      <tbody>
+        {% for photo in photos %}
+        <tr>
+          <td><a href="{{ photo.source_url }}" rel="noopener" target="_blank">{{ photo.title }}</a></td>
+          <td>{{ photo.author }}</td>
+          <td><a href="{{ photo.license_url }}" rel="noopener license" target="_blank">{{ photo.license }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="text-muted small mt-3">شعارات الموردين وأسماؤهم من تصميم المشروع ولا تمثّل شركات حقيقية.</p>
+</div>
+{% endblock %}

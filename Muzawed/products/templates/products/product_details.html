@@ -16,10 +16,10 @@
                 <div class=" rounded-4 mb-3 d-flex justify-content-center">
                     {% if product.image %}
                         <a href="{{ product.image.url }}" data-fancybox>
-                            <img style="max-width: 100%; max-height: 500px; min-height: 350px;" src="{{ product.image.url }}" class="rounded-4 fit" alt="{{ product.name }}" />
+                            <img src="{{ product.image.url }}" class="product-photo" alt="{{ product.name }}" />
                         </a>
                     {% else %}
-                        <img style="max-width: 100%; max-height: 500px;" src="{% get_category_image product.category %}" class="rounded-4 fit" alt="صورة المنتج الافتراضية" />
+                        <img src="{% get_category_image product.category %}" class="product-photo" alt="" />
                     {% endif %}
                 </div>
             </aside>

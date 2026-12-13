@@ -33,7 +33,7 @@
 <div class="container mt-4">
   <h2 class="mb-4 text-center">تفاصيل طلب المورد</h2>
   <div class="card mb-4">
-    <div class="card-header text-white " style="background-color: #1F3F2E; color:#FFA500;">معلومات الحساب</div>
+    <div class="card-header text-white " style="background-color: #1F3F2E; color:#C9772B;">معلومات الحساب</div>
     <div class="card-body" style="text-align: right;">
       <p style="font-size: 19px;"><strong>الاسم:</strong> {{ supplier.user.get_full_name }}</p>
       <p style="font-size: 19px;"><strong>البريد الإلكتروني:</strong> {{ supplier.user.email }}</p>
@@ -43,7 +43,7 @@
   </div>
 
   <div class="card mb-4">
-    <div class="card-header text-white" style="background-color: #1F3F2E; color:#FFA500;">المعلومات التجارية</div>
+    <div class="card-header text-white" style="background-color: #1F3F2E; color:#C9772B;">المعلومات التجارية</div>
     <div class="card-body" style="text-align: right;">
       {% if commercial_info %}
         <p style="font-size: 19px;"><strong>اسم المتجر:</strong> {{ commercial_info.store_name }}</p>
@@ -80,7 +80,7 @@
 
   <div class="card mb-4">
     <div class="card-header text-white" style="background-color: #1F3F2E; "> معلومات التوريد</div>
-    <div class="card-body" style="color: #FFA500; font-size: 14px; text-align: right;">
+    <div class="card-body" style="color: #C9772B; font-size: 14px; text-align: right;">
       <!--{% if supply_details %}
         <p style="font-size: 19px;"><strong>أيام التوريد:</strong> {{ supply_details.supply_days }}</p>-->
         <p style="font-size: 19px;">

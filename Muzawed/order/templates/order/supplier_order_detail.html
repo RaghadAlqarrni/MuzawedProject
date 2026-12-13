@@ -101,7 +101,7 @@
   {% csrf_token %}
   <div class="d-inline-flex flex-wrap justify-content-center gap-3">
     <button type="submit" name="action" value="accept" 
-            class="btn px-4" style="background-color: #264F3F; color: white;"
+            class="btn px-4" style="background-color: #2F6B4F; color: white;"
             {% if actions_disabled or order.status == 'processing' %}disabled{% endif %}>
       قبول الطلب
     </button>
@@ -121,7 +121,7 @@
 
     {% if order.status == 'processing' %}
       <button type="submit" name="action" value="mark_delivered" 
-              class="btn px-4" style="background-color: #264F3F; color: white;">
+              class="btn px-4" style="background-color: #2F6B4F; color: white;">
         تم التسليم
       </button>
     {% endif %}

@@ -1,6 +1,6 @@
 .orange-title{
     
-    color: #e67e22;
+    color: #C9772B;
 }
 
 .logo-container {
@@ -32,14 +32,14 @@
 .card-title {
     font-size: 1.2em;
     font-weight: bold;
-    color: #e67e22;
+    color: #C9772B;
 }
 
 .list-unstyled li {
     margin-bottom: 0.3em;
 }
 .vl {
-    border-left: 1px dashed #e67e22;
+    border-left: 1px dashed #C9772B;
 }
 .store-card{
     padding: 30px;
@@ -57,7 +57,7 @@
 }
 .filter-title{
     font-size: 16px;
-    color: #4A3A20;
+    color: #1F3F2E;
 }
 /* pagination */
 .pagination {
@@ -69,7 +69,7 @@
 }
 
 .pagination a:hover {
-    color: #e67e22 !important;
+    color: #C9772B !important;
 }
 
 .pagination .current {
@@ -83,11 +83,11 @@
 }
 
 .pagination .disabled:hover {
-    background-color: #e67e22 !important; 
+    background-color: #C9772B !important; 
     color: #fff !important;
 }
 .current_page{
-    background-color: #e67e22 !important; 
+    background-color: #C9772B !important; 
 
 }
 

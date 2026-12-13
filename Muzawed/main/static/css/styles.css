@@ -2,7 +2,7 @@
 /*      الخط واللون    */
 body {
     font-family: 'Tajawal', sans-serif;
-    background-color: #F3F1EC;
+    background-color: #FFFFFF;
     color: #1F3F2E;
     display: flex;
     flex-direction: column;
@@ -28,17 +28,17 @@ html, body {
     background-color: transparent;
 }
 .navbar-nav .nav-link.active {
-    color:#e67e22;
+    color:#C9772B;
   }
 .navbar .nav-link {
-    color: #264F3F;
+    color: #2F6B4F;
     font-weight: 500;
     transition: 0.3s ease;
 }
 
 .navbar .nav-link:hover,
 .navbar .nav-link:focus {
-    color: #6AA894;
+    color: #245640;
 }
 
 .navbar .btn {
@@ -47,7 +47,7 @@ html, body {
 }
 
 .navbar .btn-dark {
-    background-color: #264F3F;
+    background-color: #2F6B4F;
     border: none;
 }
 
@@ -56,12 +56,12 @@ html, body {
 }
 
 .navbar .btn-outline-dark {
-    border-color: #264F3F;
-    color: #264F3F;
+    border-color: #2F6B4F;
+    color: #2F6B4F;
 }
 
 .navbar .btn-outline-dark:hover {
-    background-color: #264F3F;
+    background-color: #2F6B4F;
     color: white;
 }
 
@@ -78,7 +78,7 @@ html, body {
 }
 
 .btn-primary-custom:hover {
-    background-color: #264F3F;
+    background-color: #2F6B4F;
     color: white;
 
 }
@@ -97,7 +97,7 @@ html, body {
     color: white;
 }
 .mazood-main-btn{
-    background-color: #e67e22;
+    background-color: #C9772B;
     color: white;
 }
 .mazood-main-btn:hover{
@@ -133,7 +133,7 @@ footer .text-dark {
 }
 
 footer .text-dark:hover {
-    color: #6AA894;
+    color: #245640;
 }
 
 /*         الأيقونات         */
@@ -153,7 +153,7 @@ footer .text-dark:hover {
 
 .section-divider {
     height: 2px;
-    background-color: #6AA894;
+    background-color: #245640;
     width: 60px;
     margin: 20px auto;
 }
@@ -166,7 +166,7 @@ a {
 }
 
 /* a:hover {
-  color: #6AA894; 
+  color: #245640; 
 } */
 
 .custom {
@@ -200,19 +200,19 @@ a {
   .form-control:focus {
     color: var(--bs-body-color);
     background-color: var(--bs-body-bg);
-    border-color: #264f3f;
+    border-color: #2F6B4F;
     outline: 0;
     box-shadow: 0 0 0 .25rem rgba(38, 79, 63, .25); 
 }
 .form-check-input:checked {
-    background-color: #264f3f;
-    border-color: #264f3f;
+    background-color: #2F6B4F;
+    border-color: #2F6B4F;
 }
 
 .form-select:focus {
     color: var(--bs-body-color);
     background-color: var(--bs-body-bg);
-    border-color: #264f3f;
+    border-color: #2F6B4F;
     outline: 0;
     box-shadow: 0 0 0 .25rem rgba(38, 79, 63, .25);
 }
@@ -223,7 +223,7 @@ a {
 }
 
 .form-select:focus option:checked {
-    background-color: #264f3f; 
+    background-color: #2F6B4F; 
     color: #fff; 
 }
 .index{
@@ -273,9 +273,9 @@ a {
 
   .category-card{
     background-color: transparent;
-    border: #4A3A20 solid 2px;
+    border: #1F3F2E solid 2px;
     border-radius: 10px;
-    color: #4A3A20;
+    color: #1F3F2E;
     height: 30px;
     text-align: center;
     text-decoration: none;
@@ -283,8 +283,8 @@ a {
   }
 
   .category-card.active{
-    background-color: #e67e22;
-    border: #e67e22 solid 2px;
+    background-color: #C9772B;
+    border: #C9772B solid 2px;
   
     color: #fff;
   

@@ -1,161 +1,39 @@
 {% extends 'main/base.html' %}
-{% load static %}
-{% load custom_tags %}
-
-{% block title %}مزودينا{% endblock %}
-{% block ref %}
-
-<style>
-  .card-body.products {
-    overflow-x: auto;
-    /* Enable horizontal scrolling */
-  }
-
-  .horizontal-scroll {
-    display: flex;
-    /* Use flexbox for horizontal layout */
-    flex-wrap: nowrap;
-    /* Prevent wrapping to the next line */
-    overflow-x: auto;
-    /* Enable horizontal scrolling */
-    padding-bottom: 10px;
-    /* Add padding for scrollbar */
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-  }
-
-  .product-item {
-    width: 250px;
-    flex: 0 0 auto;
-  }
-
-  .card-header {
-    background-color: white;
-  }
-
-  .card-item {
-    height: 270px;
-    background: var(--card-bg);
-    border-radius: 25px;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
-
-  }
-
-  .card-img-top {
-    height: 150px;
-    /* Set a fixed height for the images */
-    object-fit: cover;
-    /* Maintain aspect ratio and cover the area */
-  }
-
-  .card-body {
-    flex: 1 0 auto;
-    /* Allow the card body to grow and fill available space */
-    overflow: hidden;
-    /* Hide overflowing content */
-  }
-
-  .card-title {
-    margin-bottom: 0.5rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .card-text {
-
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .card__price {
-    color: #204a3a;
-    font-weight: 700;
-    font-size: 1em;
-    transition: all 0.3s ease;
-  }
-
-  /* Styling for "No Suppliers Found" message */
-  .no-suppliers-found {
-    text-align: center;
-    padding: 30px;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    margin-top: 20px;
-    background-color: #f9f9f9;
-  }
-
-  .no-suppliers-found i {
-    font-size: 4em;
-    color: #aaa;
-    margin-bottom: 15px;
-  }
-
-  .no-suppliers-found p {
-    font-size: 1.2em;
-    color: #777;
-  }
-</style>
-{% endblock %}
+{% load static custom_tags %}
+{% block title %}المنتجات والموردون - مزوّد{% endblock %}
 {% block content %}
-<div class="container-fluid py-5">
-
-
-  <div class="row d-none d-md-flex justify-content-center text-center mb-5">
-    <div class="col-md-6">
-      <h2 class="fw-bold mb-4" style="color: #EFC234;">وش حاب تطلب اليوم؟</h2>
-      <img src="{% static 'img/photo.svg' %}" alt="مزودينا" class="img-fluid mx-auto d-block"
-        style="max-width: 500px;">
+<div class="container page">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <h1 class="mb-1">المنتجات والموردون</h1>
+      <p class="text-muted mb-0">منتجات من موردين وثّق فريقنا سجلاتهم التجارية. اضغط على المنتج لترى التفاصيل وتضيفه للسلة.</p>
     </div>
   </div>
-  <div class="row justify-content-center align-items-center mb-4">
-    <!-- Filter Icon -->
-    <div class="col-auto text-center">
-      <a type="button" class="border-none " data-bs-toggle="modal" data-bs-target="#filterModal">
-        <i class="bi bi-filter"></i>
-      </a>
-    </div>
-    <!-- Reset Button -->
-    {% if request.GET.category or request.GET.min_price or request.GET.max_price or request.GET.delivery_type or request.GET.city or request.GET.q%}
-    <div class="col-auto text-center">
-      <a href="{{ request.path }}" class="border-none">
-        <i class="bi bi-arrow-counterclockwise"></i>
-      </a>
-    </div>
-    {% endif %}
-    <div class="col-8">
 
-      <form method="GET">
-        <div class="input-group">
-          <input type="text" name="q" class="form-control rounded-start-pill"
-            placeholder="ابحث عن منتجات أو موردين...">
-          <button class="btn btn-outline-success rounded-end-pill" type="submit"
-            style="background-color: #e67e22; color: #fff;">بحث</button>
-        </div>
-      </form>
-    </div>
-  </div>
-  <div class="row gap-2 justify-content-center mb-5">
-    <a href="{{ request.path }}"
-      class="category-card {% if not request.GET.category %}active{% endif %} col-auto ms-2">جميع الفئات</a>
+  <form method="GET" class="search-bar mb-3" role="search">
+    {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
+    <label for="q" class="visually-hidden">ابحث</label>
+    <input type="search" id="q" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="ابحث باسم المنتج أو المورد، مثل: طماطم">
+    <button class="btn btn-leaf" type="submit">بحث</button>
+    <button type="button" class="btn btn-line" data-bs-toggle="modal" data-bs-target="#filterModal">تصفية</button>
+  </form>
+
+  <div class="d-flex flex-wrap gap-2 mb-4" aria-label="الفئات">
+    <a href="{{ request.path }}" class="chip {% if not request.GET.category %}active{% endif %}">كل الفئات</a>
     {% for value, label in product_categories %}
-    <a href="?category={{ value }}"
-      class=" col-auto category-card {% if request.GET.category == value %}active {% endif %}col-auto">
-      {{ label }}
-    </a>
+    <a href="?category={{ value }}" class="chip {% if request.GET.category == value %}active{% endif %}">{{ label }}</a>
     {% endfor %}
+    {% if request.GET.min_price or request.GET.max_price or request.GET.delivery_type or request.GET.city or request.GET.q %}
+    <a href="{{ request.path }}" class="chip">إزالة التصفية</a>
+    {% endif %}
   </div>
-
 
   <!-- Modal -->
   <div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="filterModalLabel">تصفية إضافية</h5>
+          <h2 class="modal-title h5" id="filterModalLabel">تصفية إضافية</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
@@ -165,7 +43,7 @@
             <!-- Hidden input for supplier_id -->
 
             <div class="filter-group">
-              <h5 class="filter-title">الفئة</h5>
+              <h3 class="filter-title h6 mt-3">الفئة</h3>
               <select class="form-select form-select-sm" name="category" id="categorySelect">
                 <option value="">جميع الفئات</option>
                 {% for val, label in categories %}
@@ -178,7 +56,7 @@
 
             {% if subcategories %}
             <div class="filter-group">
-              <h5 class="filter-title">التصنيف الفرعي</h5>
+              <h3 class="filter-title h6 mt-3">التصنيف الفرعي</h3>
               <select class="form-select form-select-sm" name="subcategory" id="subcategorySelect">
                 <option value="">-- الكل --</option>
                 {% for val, label in subcategories %}
@@ -191,7 +69,7 @@
             {% endif %}
 
             <div class="filter-group">
-              <h5 class="filter-title">نطاق السعر</h5>
+              <h3 class="filter-title h6 mt-3">نطاق السعر</h3>
               <div class="price-range">
                 <label for="form-check-label" class="form-check-label ">الحد الأدنى:</label>
                 <input class="form-control form-control-sm" min="1" type="number" id="min-price" name="min_price"
@@ -202,7 +80,7 @@
               </div>
             </div>
             <div class="filter-group">
-              <h5 class="filter-title">نوع التوصيل</h5>
+              <h3 class="filter-title h6 mt-3">نوع التوصيل</h3>
               <div class="form-check">
                 <input class="form-check-input" type="radio" name="delivery_type" value="fast"
                   id="fastDeliveryRadio" {% if request.GET.delivery_type == 'fast' %}checked{% endif %}>
@@ -221,7 +99,7 @@
             </div>
        
             <div class="modal-footer">
-              <button type="submit" class=" btn-primary-custom">تطبيق التصفية</button>
+              <button type="submit" class="btn btn-leaf">تطبيق التصفية</button>
 
             </div>
           </form>
@@ -231,46 +109,38 @@
   </div>
 
 
-  <div class="container">
-    {% for supplier, products in supplier_products.items %}
-    <!-- Supplier Card -->
-    <div class="card mb-4">
-      <div class="card-header d-flex flex-row justify-content-between align-items-center">
-        <h5 class="card-title">{{ supplier.commercial_info.store_name }}</h5>
-        <a href="{% url 'supplier:store_view' %}?supplier_id={{ supplier.supply_details.id }}"
-          class="btn btn-primary-custom">اذهب للمتجر </a>
 
-      </div>
-      <div class="card-body mt-2 products">
-        <div class="row horizontal-scroll">
-          {% for product in products %}
-          <!-- Product Card -->
-          <div class="col-md-3 mb-3 product-item">
-            <div class="card-item">
-              {% if product.image %}
-              <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
-              {% else %}
-              <img src="{% get_category_image product.category %}" class="img-fluid" alt="{{ product.name }}">
-              {% endif %}
-              <div class="card-body">
-                <h6 class="card-title">{{ product.name }}</h6>
-                <p class="card-text">{{ product.description|truncatechars:50 }}</p>
-                <div class="card__price">{{ product.price }} ﷼ </div>
-
-              </div>
-            </div>
-          </div>
-          {% endfor %}
+  {% for supplier, products in supplier_products.items %}
+  <section class="supplier-block" aria-labelledby="s{{ supplier.id }}">
+    <div class="supplier-block-head">
+      <div class="who">
+        {% if supplier.supply_details.logo %}<img src="{{ supplier.supply_details.logo.url }}" alt="">{% endif %}
+        <div>
+          <h2 id="s{{ supplier.id }}">{{ supplier.commercial_info.store_name|default:supplier.name }}</h2>
+          <p>{% if supplier.supply_details.delivery_service == 'fast' %}توصيل فوري داخل المدينة{% elif supplier.supply_details.delivery_service == 'shipping' %}شحن بين المدن{% else %}توصيل فوري وشحن{% endif %}{% if supplier.supply_details.order_lead_time_days %}، يجهّز الطلب خلال {{ supplier.supply_details.order_lead_time_days }} يوم{% endif %}</p>
         </div>
       </div>
+      <a href="{% url 'supplier:store_view' %}?supplier_id={{ supplier.id }}" class="btn btn-line">متجر المورد</a>
     </div>
-    {% empty %}
-    <!-- No Suppliers Found Message -->
-    <div class="no-suppliers-found">
-      <i class="bi bi-search "></i>
-      <p>لا يوجد مزودين يطابقون معايير البحث الخاصة بك. يرجى محاولة تصفية مختلفة.</p>
+    <div class="scroll-row">
+      {% for product in products %}
+      <a class="produce" href="{% url 'products:product_details_view' product.id %}?supplier_id={{ supplier.id }}">
+        {% if product.image %}<img src="{{ product.image.url }}" alt="" loading="lazy">{% else %}<img src="{% get_category_image product.category %}" alt="" loading="lazy">{% endif %}
+        <span class="body">
+          <span class="name">{{ product.name }}</span>
+          <span class="seller">الحد الأدنى {{ product.min_order_quantity }} {{ product.get_unit_display }}</span>
+          <span class="price">{{ product.price }} ريال <small>{{ product.price_unit }}</small></span>
+        </span>
+      </a>
+      {% endfor %}
     </div>
-    {% endfor %}
+  </section>
+  {% empty %}
+  <div class="empty-state">
+    <h2>لا توجد منتجات تطابق بحثك</h2>
+    <p class="mx-auto mb-3">جرّب كلمة أخرى أو أزل التصفية.</p>
+    <a href="{{ request.path }}" class="btn btn-line">عرض كل المنتجات</a>
   </div>
+  {% endfor %}
 </div>
 {% endblock %}

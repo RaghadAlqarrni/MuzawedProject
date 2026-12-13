@@ -1,62 +1,100 @@
 {% extends 'main/base.html' %}
 {% load static %}
-{% block title %}مزود{% endblock %}
-
+{% block title %}مزوّد: موردون محليون لمشروعك الغذائي{% endblock %}
 {% block content %}
- 
 
-    <div class="container py-5">
-        <div class="row align-items-center justify-content-center">
-
-            
-            <div class="col-md-6 offset-md-1 mb-4 mb-md-0 text-center text-md-start">
-                <h2 class="fw-bold mb-3" style="color: #1F3F2E;">
-                    مع مزود، تقدر توصل لمزودين محليين يدعمون نجاح مشروعك الغذائي.
-                </h2>
-                <p class="mb-4" style="color: #4F4F4F; font-size: 1.1rem;">
-                    إذا كنت صاحب مشروع غذائي أو منتج منزلي، تقدر من خلال مزود تتواصل مع مزودين موثوقين وتوفر احتياجاتك بسهولة، بجودة عالية وسعر مناسب.
-                </p>
-                <a href="{% url 'accounts:sign_up_beneficiary' %}" class="btn btn-primary-custom rounded-pill px-4 py-2">
-                    ابدأ الآن
-                </a>
-            </div>
-
-            
-            <div class="col-md-4 text-center">
-                <img src="{% static 'img/man.svg' %}" class="img-fluid" style="max-width: 250px;">
-            </div>
-
+<section class="hero">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <h1>خضار وألبان ودواجن لمطبخك، من موردين محليين موثّقين.</h1>
+        <p class="sub">للمطاعم وعربات الطعام والمشاريع المنزلية. قارن الأسعار، اطلب من أكثر من مورد، وادفع إلكترونيًا أو بالدفع الآجل حيث يتوفر.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'main:our_suppliers' %}" class="btn btn-leaf btn-lg">تصفّح المنتجات</a>
+          <a href="{% url 'accounts:sign_up_supplier' %}" class="btn btn-line btn-lg">سجّل كمورد</a>
         </div>
-    </div>
+      </div>
 
-
-        <div class="mt-5 container">
-            <h3 class="text-center mb-4 fw-bold" style="color: #1F3F2E;">ليش تختار مزود؟</h3>
-            <div class="row text-center">
-                <div class="col-md-4 mb-4">
-                    <div class="p-4 bg-white shadow-sm rounded-4 h-100">
-                        <span class="material-symbols-outlined" >storefront</span>
-                        <h5 class="fw-semibold mt-3">ندعم المورد المحلي</h5>
-                        <p class="text-muted">منصتنا تتيح للموردين عرض منتجاتهم والتوسع في الوصول لأصحاب المشاريع الصغيرة والمتوسطة.</p>
-                    </div>
-                </div>
-                <div class="col-md-4 mb-4">
-                    <div class="p-4 bg-white shadow-sm rounded-4 h-100">
-                        <span class="material-symbols-outlined" >local_shipping</span>
-                        <h5 class="fw-semibold mt-3">توصيل سهل وموثوق</h5>
-                        <p class="text-muted">اطلب منتجاتك بكل سهولة، والموردين يتواصلون معك مباشرة لتأكيد وتسليم الطلب.</p>
-                    </div>
-                </div>
-                <div class="col-md-4 mb-4">
-                    <div class="p-4 bg-white shadow-sm rounded-4 h-100">
-                        <span class="material-symbols-outlined" >emoji_people</span>
-                        <h5 class="fw-semibold mt-3">بدون وسطاء</h5>
-                        <p class="text-muted">نتيح تواصل مباشر وشفاف بين الطرفين، لتضمن جودة وسرعة في التعامل.</p>
-                    </div>
-                </div>
-            </div>
-
+      <div class="col-lg-6">
+        {% if board %}
+        <div class="board">
+          <div class="board-head">
+            <strong>أسعار اليوم</strong>
+            <span>من {{ suppliers|length }} موردين في الرياض</span>
+          </div>
+          {% for row in board %}
+          <a class="board-row" href="{% url 'products:product_details_view' row.product.id %}?supplier_id={{ row.seller.id }}">
+            <img src="{{ row.product.image.url }}" alt="" loading="lazy">
+            <span>
+              <span class="name">{{ row.product.name }}</span>
+              <span class="seller">{{ row.seller.commercial_info.store_name|default:row.seller.name }}</span>
+            </span>
+            <span class="price">{{ row.product.price }} ريال <small>{{ row.product.price_unit }}</small></span>
+          </a>
+          {% endfor %}
         </div>
-
+        {% else %}
+        <div class="empty-state">
+          <h2>لا توجد منتجات معروضة الآن</h2>
+          <p class="mx-auto">تظهر المنتجات هنا بعد أن يوثّق فريقنا أول مورد.</p>
+        </div>
+        {% endif %}
+      </div>
     </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>كيف يعمل مزوّد</h2>
+      <p>اختر ما يناسبك.</p>
+    </div>
+    <div class="audience-tabs" role="tablist" aria-label="نوع الحساب">
+      <button type="button" role="tab" aria-selected="true" aria-controls="for-business" id="tab-business" data-bs-toggle="tab" data-bs-target="#for-business">لمشروع غذائي</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="for-supplier" id="tab-supplier" data-bs-toggle="tab" data-bs-target="#for-supplier">لمورد</button>
+    </div>
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="for-business" role="tabpanel" aria-labelledby="tab-business">
+        <div class="steps">
+          <div class="step"><h3>افتح حساب مشروعك</h3><p>اسم المشروع والمدينة ورقم التواصل. نعرض لك الموردين الذين يوصلون لمدينتك.</p></div>
+          <div class="step"><h3>اطلب من سلة لكل مورد</h3><p>أضف المنتجات بالكمية التي تحتاجها، مع الحد الأدنى للطلب لكل منتج.</p></div>
+          <div class="step"><h3>ادفع وتابع التوصيل</h3><p>ادفع بالبطاقة أو اطلب الدفع الآجل، وتابع حالة الطلب حتى يصل.</p></div>
+        </div>
+      </div>
+      <div class="tab-pane fade" id="for-supplier" role="tabpanel" aria-labelledby="tab-supplier">
+        <div class="steps">
+          <div class="step"><h3>قدّم طلب التوثيق</h3><p>السجل التجاري وبيانات الحساب البنكي والمدن التي تغطيها. يراجعه فريقنا قبل ظهور متجرك.</p></div>
+          <div class="step"><h3>أضف منتجاتك وأسعارك</h3><p>صورة وسعر ووحدة بيع وحد أدنى للطلب، ونبّهك حين يقترب المخزون من النفاد.</p></div>
+          <div class="step"><h3>استلم الطلبات وجهّزها</h3><p>تصلك الطلبات مع موعد التوصيل، وتتابع الإيرادات من لوحة التقارير.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if suppliers %}
+<section class="section band">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 section-head">
+      <div>
+        <h2>الموردون الموثّقون</h2>
+        <p>كل مورد هنا راجع فريقنا سجله التجاري.</p>
+      </div>
+      <a href="{% url 'main:our_suppliers' %}" class="btn btn-line">كل المنتجات</a>
+    </div>
+    <div class="supplier-row">
+      {% for supplier in suppliers %}
+      <a class="supplier-tile" href="{% url 'supplier:store_view' %}?supplier_id={{ supplier.id }}">
+        {% if supplier.supply_details.logo %}<img src="{{ supplier.supply_details.logo.url }}" alt="">{% else %}<img src="{% static 'img/user.svg' %}" alt="">{% endif %}
+        <span>
+          <strong>{{ supplier.commercial_info.store_name|default:supplier.name }}</strong>
+          <span>{% if supplier.supply_details.delivery_service == 'fast' %}توصيل فوري داخل المدينة{% elif supplier.supply_details.delivery_service == 'shipping' %}شحن بين المدن{% else %}توصيل فوري وشحن{% endif %}{% if supplier.supply_details.late_payment_options %}، يقبل الدفع الآجل{% endif %}</span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

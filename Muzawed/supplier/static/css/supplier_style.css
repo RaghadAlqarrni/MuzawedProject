@@ -27,7 +27,7 @@
 }
 
 .detail-value {
-    color: #4A3A20;
+    color: #1F3F2E;
 }
 
 .supplier-logo {
@@ -108,7 +108,7 @@
     font-weight: 500;
 }
 .section-title {
-    color: #4A3A20;
+    color: #1F3F2E;
     border-bottom: 1px solid #e9ecef;
     padding-bottom: 10px;
     margin-bottom: 20px;
@@ -148,7 +148,7 @@
 .form-select:focus {
     color: var(--bs-body-color);
     background-color: var(--bs-body-bg);
-    border-color: #264f3f;
+    border-color: #2F6B4F;
     outline: 0;
     box-shadow: 0 0 0 .25rem rgba(38, 79, 63, .25);
 }
@@ -159,7 +159,7 @@
 }
 
 .form-select:focus option:checked {
-    background-color: #264f3f; 
+    background-color: #2F6B4F; 
     color: #fff; 
 }
 

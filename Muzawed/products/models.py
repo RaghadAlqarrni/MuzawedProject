@@ -53,6 +53,16 @@ class Product(models.Model):
         HONEY_AND_OILS = 'honey_and_oils', 'عسل وزيوت'
         OTHER = 'other', 'غير ذلك'
     
+    PRICE_UNIT_LABELS = {
+        "unit": "للحبة", "kg": "للكيلو", "carton": "للكرتون", "box": "للصندوق", "liter": "للتر",
+        "packet": "للعبوة", "set": "للمجموعة", "pound": "للرطل", "bag": "للكيس",
+    }
+
+    @property
+    def price_unit(self):
+        """How the price reads after the amount, e.g. "6.50 ريال للكيلو"."""
+        return self.PRICE_UNIT_LABELS.get(self.unit, "")
+
     @staticmethod
     def get_subcategories(category):
         if category == Product.ProductCategory.AGRICULTURAL_PRODUCTS:

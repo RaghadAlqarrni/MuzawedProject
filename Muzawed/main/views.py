@@ -41,8 +41,50 @@ def index_view(request):
         context = {'supplier': supplier, 'report_id': report.id if report else None}
 
         return render(request, 'main/supplier_index.html', context)
-    else:
-        return render(request, 'main/index.html')
+    return render(request, 'main/index.html', _home_context())
+
+
+ACCEPTED = SupplierProfile.RequestStatusChoises.ACCEPTED
+
+
+def _seller(product):
+    """The accepted supplier selling a product (products belong to a supplier's City row)."""
+    for supplier in product.City.suppliers.all():
+        if supplier.status == ACCEPTED:
+            return supplier
+    return None
+
+
+def _home_context():
+    products = (
+        Product.objects.filter(City__suppliers__status=ACCEPTED, stock__gt=0)
+        .select_related("City")
+        .prefetch_related("City__suppliers__commercial_info", "City__suppliers__supply_details")
+        .distinct()
+        .order_by("-id")
+    )
+    # Interleave suppliers so the price board is not one supplier's whole catalogue.
+    by_seller = {}
+    for product in products[:60]:
+        seller = _seller(product)
+        if seller:
+            by_seller.setdefault(seller.id, []).append({"product": product, "seller": seller})
+    board = []
+    while any(by_seller.values()) and len(board) < 12:
+        for rows in by_seller.values():
+            if rows:
+                board.append(rows.pop(0))
+    suppliers = (
+        SupplierProfile.objects.filter(status=ACCEPTED)
+        .select_related("commercial_info", "supply_details")
+        .order_by("id")[:6]
+    )
+    return {"board": board[:6], "more": board[6:12], "suppliers": suppliers}
+
+
+def credits_view(request):
+    from .photo_credits import credits
+    return render(request, 'main/credits.html', {"photos": credits()})
 
 
 def contact_view(request):

@@ -1,6 +1,6 @@
 
 .brown-title{
-    color: #4A3A20;    
+    color: #1F3F2E;    
 }
 .container-section {
     background-color: #ffffff;
@@ -10,12 +10,12 @@
 }
 
 .btn-light{
-    color: #F3F1EC;
-    background-color: #264f3f;
+    color: #FFFFFF;
+    background-color: #2F6B4F;
 } 
 
 .btn:hover {
-    background-color: #204a3a;
+    background-color: #2F6B4F;
 }
 .file-upload {
   border: 1px dashed #ced4da;
@@ -40,7 +40,7 @@
   font-size: 0.875rem;
 }
 label{
-    color: #264f3f;
+    color: #2F6B4F;
     font-weight: 600;
 
 }
@@ -51,7 +51,7 @@ label{
 .form-control:focus {
     color: var(--bs-body-color);
     background-color: var(--bs-body-bg);
-    border-color: #264f3f;
+    border-color: #2F6B4F;
     outline: 0;
     box-shadow: 0 0 0 .25rem rgba(38, 79, 63, .25); 
 }
@@ -59,7 +59,7 @@ label{
 .form-select:focus {
     color: var(--bs-body-color);
     background-color: var(--bs-body-bg);
-    border-color: #264f3f;
+    border-color: #2F6B4F;
     outline: 0;
     box-shadow: 0 0 0 .25rem rgba(38, 79, 63, .25);
 }
@@ -70,7 +70,7 @@ label{
 }
 
 .form-select:focus option:checked {
-    background-color: #264f3f; 
+    background-color: #2F6B4F; 
     color: #fff; 
 }
 
@@ -83,8 +83,8 @@ thead td{
     font-weight: 600;
     text-align: start;
     vertical-align: top;
-    color: #204a3a;
-    border-bottom:1px solid #204a3a;
+    color: #2F6B4F;
+    border-bottom:1px solid #2F6B4F;
 }
 
 table tr{
@@ -110,10 +110,10 @@ td i{
 }
 .bi-plus-circle-fill{
     font-size: larger;
-    color: #204a3a;
+    color: #2F6B4F;
 }
 .bi-pencil-square{
-    background: #204a3a;
+    background: #2F6B4F;
 }
 .bi-trash3-fill{
     background: rgb(159, 11, 0);
@@ -152,17 +152,17 @@ td i{
 
 .city-card{
     background-color: transparent;
-    border: #4A3A20 solid 2px;
+    border: #1F3F2E solid 2px;
     border-radius: 10px;
-    color: #4A3A20;
+    color: #1F3F2E;
     height: 30px;
     text-align: center;
     text-decoration: none;
     vertical-align: middle;
 }
 .city-card.active{
-  background-color: #e67e22;
-  border: #e67e22 solid 2px;
+  background-color: #C9772B;
+  border: #C9772B solid 2px;
 
   color: #fff;
 
@@ -181,14 +181,14 @@ td i{
 .product-title {
     font-size: 32px;
     font-weight: bold;
-    color: #4A3A20;
+    color: #1F3F2E;
 }
 .product-category{
     font-size:12px ;
-    color: #e67e22;
+    color: #C9772B;
 }
 .product-category span{
-  color: #4A3A20;
+  color: #1F3F2E;
 }
 .product-description {
     font-size: 18px;
@@ -196,14 +196,14 @@ td i{
 }
 .price {
     font-size: 24px;
-    color: #e67e22;
+    color: #C9772B;
     margin: 10px 0;
 }
 /* From Uiverse.io by SachinKumar666 */ 
 .card {
     --card-bg: #ffffff;
-    --card-accent:#e67e22;
-    --card-text: #204a3a;
+    --card-accent:#C9772B;
+    --card-text: #2F6B4F;
     --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
   
     width: 190px;
@@ -234,7 +234,7 @@ td i{
     inset: -10px;
     background: radial-gradient(
       circle at 50% 0%,
-      #204a3aa2 0%,
+      #2F6B4Fa2 0%,
       rgba(124, 58, 237, 0) 70%
     );
     opacity: 0;
@@ -256,7 +256,7 @@ td i{
     z-index: 1;
     top: 12px;
     right: 12px;
-    background: #4A3A20;
+    background: #1F3F2E;
     color: white;
     padding: 0.25em 0.5em;
     border-radius: 999px;
