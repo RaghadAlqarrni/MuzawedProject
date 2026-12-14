@@ -8,7 +8,9 @@ A Django marketplace that connects local suppliers in Saudi Arabia with small fo
 
 Manar Alamri, Sabreen, Wijdan Alqarni and Raghad Alqarni built the original version in 2025. Raghad worked mainly on front-end styling and page layout across the platform, and fixed bugs on the supplier-facing pages.
 
-The December 2026 work described below (security review, server-side payment verification, AI support triage and tests) was done by Raghad on her fork, with Claude Code.
+The December 2026 work described below (security review, server-side payment verification, AI support triage and tests) was done by Raghad on her fork, with Claude Code. So were the later redesign (one design system, a live price board on the home page, real product photos), the phone layout fixes across every page, and the supplier revenue report.
+
+**Live demo:** https://muzawed.158-101-253-235.sslip.io (suppliers and prices are fictional; card payments run in Moyasar test mode). Product photos are real, from Wikimedia Commons, credited on the site's photo credits page.
 
 ## What it does
 
@@ -21,7 +23,7 @@ The December 2026 work described below (security review, server-side payment ver
 **For suppliers**
 - Apply to join with commercial details, delivery cities and working days. An admin approves or rejects the request.
 - Add, edit and remove products and track stock.
-- See reports on revenue, customer behaviour and product performance.
+- See revenue per product from delivered orders, with orders still being prepared shown separately.
 
 **For admins**
 - Review supplier requests and manage suppliers and business accounts.
@@ -95,7 +97,7 @@ cd Muzawed
 python manage.py test
 ```
 
-51 tests cover product ownership, cart and checkout access, supplier order access, marketplace visibility, stock, payment-method rules, Moyasar verification (tampered status, amount, currency, order id, reused payment id), the payment callback, sign-up validation, account safety (deletion, implicit profiles, lockout, redirects, password reset), private uploads, security headers, and the AI triage (prompt contents, no personal data, output validation, API failure, priority sorting, draft tracking, staff-only re-run). The Moyasar API and Claude are replaced by fakes, so the tests need no keys or network.
+53 tests cover product ownership, cart and checkout access, supplier order access, marketplace visibility, stock, payment-method rules, Moyasar verification (tampered status, amount, currency, order id, reused payment id), the payment callback, sign-up validation, account safety (deletion, implicit profiles, lockout, redirects, password reset), private uploads, security headers, and the AI triage (prompt contents, no personal data, output validation, API failure, priority sorting, draft tracking, staff-only re-run), and the supplier revenue report (only this supplier's delivered orders count). The Moyasar API and Claude are replaced by fakes, so the tests need no keys or network.
 
 ## Stack
 
