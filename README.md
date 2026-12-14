@@ -98,7 +98,7 @@ cd Muzawed
 python manage.py test
 ```
 
-56 tests cover product ownership, cart and checkout access, supplier order access, marketplace visibility, stock, payment-method rules, Moyasar verification (tampered status, amount, currency, order id, reused payment id), the payment callback, sign-up validation, account safety (deletion, implicit profiles, lockout, redirects, password reset), private uploads, security headers, and the AI triage (prompt contents, no personal data, output validation, API failure, priority sorting, draft tracking, staff-only re-run, Gemini's JSON schema and a non-JSON reply), and the supplier revenue report (only this supplier's delivered orders count). The Moyasar API, Gemini and Claude are replaced by fakes, so the tests need no keys or network.
+60 tests cover product ownership, cart and checkout access, supplier order access, marketplace visibility, stock, payment-method rules, Moyasar verification (tampered status, amount, currency, order id, reused payment id), the payment callback, sign-up validation, account safety (deletion, implicit profiles, lockout, redirects, password reset), private uploads, security headers, and the AI triage (prompt contents, no personal data, output validation, API failure, priority sorting, draft tracking, staff-only re-run, Gemini's JSON schema and a non-JSON reply), and the supplier revenue report (only this supplier's delivered orders count). One test opens every URL as a visitor, a buyer and a supplier and fails on any server error. The Moyasar API, Gemini and Claude are replaced by fakes, so the tests need no keys or network.
 
 ## Stack
 

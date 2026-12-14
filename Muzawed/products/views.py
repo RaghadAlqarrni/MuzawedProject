@@ -24,6 +24,7 @@ def get_owned_product(request, product_id):
     return get_object_or_404(Product, pk=product_id, City__suppliers=supplier)
 
                        
+@login_required
 def add_product_view(request):
     if request.user.is_authenticated:
         if request.method == 'POST':
@@ -183,6 +184,7 @@ def update_product_view(request: HttpRequest, product_id):
         print(error)
         return redirect('main:index_view')
     
+@login_required
 def stock_view(request:HttpRequest):
      if request.user.is_authenticated:
         try:

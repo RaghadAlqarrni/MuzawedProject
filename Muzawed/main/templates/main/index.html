@@ -1,5 +1,5 @@
 {% extends 'main/base.html' %}
-{% load static %}
+{% load static custom_tags %}
 {% block title %}مزوّد: موردون محليون لمشروعك الغذائي{% endblock %}
 {% block content %}
 
@@ -24,7 +24,7 @@
           </div>
           {% for row in board %}
           <a class="board-row" href="{% url 'products:product_details_view' row.product.id %}?supplier_id={{ row.seller.id }}">
-            <img src="{{ row.product.image.url }}" alt="" loading="lazy">
+            <img src="{% if row.product.image %}{{ row.product.image.url }}{% else %}{% get_category_image row.product.category %}{% endif %}" alt="" loading="lazy">
             <span>
               <span class="name">{{ row.product.name }}</span>
               <span class="seller">{{ row.seller.commercial_info.store_name|default:row.seller.name }}</span>

@@ -19,6 +19,22 @@ from triage.models import ReportTriage
 from triage.services import ai_enabled
 from django.views.decorators.http import require_POST
 import logging
+from functools import wraps
+from django.contrib.auth.views import redirect_to_login
+
+
+def staff_required(view):
+    """Admin pages: visitors go to sign-in, signed-in non-staff go home. Applied to every view here."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not request.user.is_staff:
+            messages.error(request, "هذه الصفحة لفريق الإدارة فقط.", "alert-danger")
+            return redirect("main:index_view")
+        return view(request, *args, **kwargs)
+    return wrapper
+
 
 logger = logging.getLogger('muzawed.admin')
 
@@ -26,6 +42,7 @@ User = get_user_model()
 
 
 
+@staff_required
 def dashboard(request):
     if not request.user.is_staff:
         messages.error(request, "غير مصرح لك.")
@@ -90,6 +107,7 @@ def dashboard(request):
 
 
 
+@staff_required
 def suppliers_list_view(request):
     """
     View to display all supplier profiles to admin users only.
@@ -113,6 +131,7 @@ def suppliers_list_view(request):
 
 
 
+@staff_required
 def supplier_detail_view(request, supplier_id):
     """
     Admin-only view to display detailed information about a specific supplier.
@@ -149,6 +168,7 @@ def supplier_detail_view(request, supplier_id):
 
 
 
+@staff_required
 def supplier_requests_list(request):
     """
     Displays a list of supplier requests that have both commercial and supply details submitted.
@@ -171,6 +191,7 @@ def supplier_requests_list(request):
 
 
 
+@staff_required
 def supplier_request_detail(request, supplier_id):
     """
     Displays detailed information of a specific supplier request for admin users.
@@ -206,6 +227,7 @@ def supplier_request_detail(request, supplier_id):
 
 
 
+@staff_required
 @require_POST
 def approve_supplier_view(request, supplier_id):
     """
@@ -232,6 +254,7 @@ def approve_supplier_view(request, supplier_id):
 
 
 
+@staff_required
 @require_POST
 def reject_supplier_view(request, supplier_id):
     """
@@ -265,6 +288,7 @@ def reject_supplier_view(request, supplier_id):
 
 
 
+@staff_required
 def beneficiary_list_view(request):
     """
     Displays a list of all beneficiaries for admin users.
@@ -283,6 +307,7 @@ def beneficiary_list_view(request):
 
 
 
+@staff_required
 def beneficiary_detail_view(request, beneficiary_id):
     """
     Displays details of a specific beneficiary and allows deletion for admin users.
@@ -314,6 +339,7 @@ def beneficiary_detail_view(request, beneficiary_id):
 
 
 
+@staff_required
 def contact_messages_list_view(request):
     if not request.user.is_staff:
         messages.error(request, "غير مصرح لك.")
@@ -326,9 +352,9 @@ def contact_messages_list_view(request):
         message.save()
         return redirect('administration:contact_messages_list')  
 
-    messages = Contact.objects.all().order_by('-created_at')
+    contact_messages = Contact.objects.all().order_by('-created_at')
     return render(request, 'administration/contact/contact_list.html', {
-        'messages': messages,
+        'messages': contact_messages,
         'hide_header': True
     })
 
@@ -337,6 +363,7 @@ def contact_messages_list_view(request):
 
 
 
+@staff_required
 @login_required
 def report_list_view(request):
     if request.user.is_staff:
@@ -367,6 +394,7 @@ def report_list_view(request):
     })
 
 
+@staff_required
 @login_required
 def reply_to_report_view(request, report_id):
     report = get_object_or_404(Report, id=report_id)
@@ -435,13 +463,11 @@ def reply_to_report_view(request, report_id):
 
 
 
+@staff_required
 def order_list_view(request: HttpRequest):
     status = request.GET.get('status')  
 
-    if request.user.is_staff:
-        orders = Order.objects.all()
-    else:
-        orders = Order.objects.filter(user=request.user)
+    orders = Order.objects.all()
 
     if status:
         orders = orders.filter(status=status)
@@ -454,6 +480,7 @@ def order_list_view(request: HttpRequest):
 
 
 
+@staff_required
 def order_detail_view(request, order_id):
     order = get_object_or_404(Order, id=order_id)
 

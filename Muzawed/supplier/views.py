@@ -31,6 +31,7 @@ User = get_user_model()
 
 
 
+@login_required
 def supplier_details(request: HttpRequest):
     if request.user.is_authenticated:
         try:
@@ -62,6 +63,7 @@ def supplier_details(request: HttpRequest):
         },
     )
 
+@login_required
 def cities_view(request:HttpRequest):
     if request.user.is_authenticated:
         try:
