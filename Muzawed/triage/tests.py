@@ -1,3 +1,4 @@
+import json
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -9,7 +10,7 @@ from order.tests import PASSWORD, make_cart, make_supplier
 from payment.models import Payment
 from support.models import Report, ReportReply
 from .models import ReportTriage
-from .services import build_message, triage_report
+from .services import ai_provider, build_message, triage_report
 
 RESULT = {
     "priority": "urgent",
@@ -34,6 +35,18 @@ class FakeClient:
                                usage=SimpleNamespace(input_tokens=500, output_tokens=200))
 
 
+class FakeGemini:
+    def __init__(self, text=None):
+        self.calls, self.models = [], self
+        self.text = json.dumps(RESULT, ensure_ascii=False) if text is None else text
+
+    def generate_content(self, **kwargs):
+        self.calls.append(kwargs)
+        return SimpleNamespace(text=self.text, usage_metadata=SimpleNamespace(
+            prompt_token_count=400, candidates_token_count=150, thoughts_token_count=30))
+
+
+@override_settings(GEMINI_API_KEY="", ANTHROPIC_API_KEY="")
 class TriageServiceTests(TestCase):
     def setUp(self):
         supplier, product = make_supplier()
@@ -74,8 +87,31 @@ class TriageServiceTests(TestCase):
         self.assertEqual(triage.status, "failed")
         self.assertIn("TimeoutError", triage.error)
 
+    def test_gemini_is_used_when_its_key_is_set(self):
+        self.assertIsNone(ai_provider())
+        with self.settings(GEMINI_API_KEY="g", ANTHROPIC_API_KEY="a"):
+            self.assertEqual(ai_provider(), "gemini")
 
-@override_settings(ANTHROPIC_API_KEY="")
+    def test_gemini_result_uses_the_schema_and_is_validated(self):
+        client = FakeGemini()
+        with self.settings(GEMINI_MODEL="gemini-test"):
+            triage = triage_report(self.report, client=client)
+        call = client.calls[0]
+        self.assertEqual(call["model"], "gemini-test")
+        self.assertEqual(call["config"].response_mime_type, "application/json")
+        self.assertIn("priority", call["config"].response_json_schema["properties"])
+        self.assertIn("untrusted", call["config"].system_instruction)
+        self.assertIn("<report>", call["contents"])
+        self.assertEqual((triage.status, triage.priority, triage.model_name), ("done", "urgent", "gemini-test"))
+        self.assertEqual(triage.flags, ["double_charge", "refund_request"])
+        self.assertEqual((triage.input_tokens, triage.output_tokens), (400, 180))
+
+    def test_gemini_reply_that_is_not_json_is_stored_as_failed(self):
+        triage = triage_report(self.report, client=FakeGemini(text="تم."))
+        self.assertEqual(triage.status, "failed")
+
+
+@override_settings(ANTHROPIC_API_KEY="", GEMINI_API_KEY="")
 class TriageAdminTests(TestCase):
     def setUp(self):
         self.admin = User.objects.create_user("admin", "a@ex.com", PASSWORD, is_staff=True)

@@ -1,12 +1,15 @@
 """AI triage for support reports.
 
-When a customer or supplier opens a report, Claude reads it together with a
+When a customer or supplier opens a report, a model reads it together with a
 short, anonymised view of the reporter's recent orders, then returns a
 priority, a one-line summary, flags and a reply draft in Arabic. The output is
-forced into a JSON schema with tool use. The draft is only a suggestion: an
-admin reviews and sends every reply.
+forced into a JSON schema (Gemini structured output, or Claude tool use). The
+draft is only a suggestion: an admin reviews and sends every reply.
+
+Gemini is used when GEMINI_API_KEY is set, otherwise Claude when ANTHROPIC_API_KEY is set.
 """
 
+import json
 import logging
 
 from django.conf import settings
@@ -35,9 +38,10 @@ promises (no refund amounts, no delivery times).
 
 Write the summary, reason and reply in clear Arabic suitable for Saudi customers. The reply should thank the
 user, show the issue was understood, say what the team will check next, and ask for any missing detail
-(for example the order number or a photo). Keep it under 90 words. Do not sign with a name.
+(for example the order number or a photo). Keep it under 90 words. Do not sign with a name."""
 
-Answer only by calling the record_triage tool."""
+CLAUDE_INSTRUCTION = "\n\nAnswer only by calling the record_triage tool."
+GEMINI_INSTRUCTION = "\n\nAnswer only with JSON that matches the response schema."
 
 TRIAGE_TOOL = {
     "name": "record_triage",
@@ -57,8 +61,16 @@ TRIAGE_TOOL = {
 }
 
 
+def ai_provider():
+    if settings.GEMINI_API_KEY:
+        return "gemini"
+    if settings.ANTHROPIC_API_KEY:
+        return "anthropic"
+    return None
+
+
 def ai_enabled() -> bool:
-    return bool(settings.ANTHROPIC_API_KEY)
+    return ai_provider() is not None
 
 
 def reporter_context(report: Report) -> str:
@@ -86,26 +98,64 @@ def build_message(report: Report) -> str:
     )
 
 
-def get_client():
+def get_client(provider):
+    if provider == "gemini":
+        from google import genai
+
+        return genai.Client(api_key=settings.GEMINI_API_KEY)
     import anthropic
 
     return anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
 
 
-def triage_report(report: Report, client=None) -> ReportTriage:
+def _ask_claude(client, message):
+    response = client.messages.create(
+        model=settings.ANTHROPIC_MODEL,
+        max_tokens=800,
+        system=SYSTEM_PROMPT + CLAUDE_INSTRUCTION,
+        tools=[TRIAGE_TOOL],
+        tool_choice={"type": "tool", "name": "record_triage"},
+        messages=[{"role": "user", "content": message}],
+    )
+    result = next(block.input for block in response.content if block.type == "tool_use")
+    return result, getattr(response.usage, "input_tokens", 0) or 0, getattr(response.usage, "output_tokens", 0) or 0
+
+
+def _ask_gemini(client, message):
+    from google.genai import types
+
+    response = client.models.generate_content(
+        model=settings.GEMINI_MODEL,
+        contents=message,
+        config=types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT + GEMINI_INSTRUCTION,
+            response_mime_type="application/json",
+            response_json_schema=TRIAGE_TOOL["input_schema"],
+            max_output_tokens=4096,  # thinking tokens count against this limit
+            temperature=0.2,
+        ),
+    )
+    text = (response.text or "").strip()
+    if not text:
+        raise ValueError("Gemini returned no text (it may have been blocked or cut off).")
+    result = json.loads(text)
+    if not isinstance(result, dict):
+        raise ValueError("Gemini returned JSON that is not an object.")
+    usage = getattr(response, "usage_metadata", None)
+    tokens_out = (getattr(usage, "candidates_token_count", 0) or 0) + (getattr(usage, "thoughts_token_count", 0) or 0)
+    return result, getattr(usage, "prompt_token_count", 0) or 0, tokens_out
+
+
+def triage_report(report: Report, client=None, provider=None) -> ReportTriage:
     """Triage one report and store the result. Failures are stored, never raised."""
+    if provider is None:
+        provider = ("gemini" if hasattr(client, "models") else "anthropic") if client is not None else (ai_provider() or "anthropic")
     triage, _ = ReportTriage.objects.get_or_create(report=report, defaults={"status": ReportTriage.Status.FAILED})
-    triage.model_name = settings.ANTHROPIC_MODEL
+    triage.model_name = settings.GEMINI_MODEL if provider == "gemini" else settings.ANTHROPIC_MODEL
     try:
-        response = (client or get_client()).messages.create(
-            model=settings.ANTHROPIC_MODEL,
-            max_tokens=800,
-            system=SYSTEM_PROMPT,
-            tools=[TRIAGE_TOOL],
-            tool_choice={"type": "tool", "name": "record_triage"},
-            messages=[{"role": "user", "content": build_message(report)}],
-        )
-        result = next(block.input for block in response.content if block.type == "tool_use")
+        client = client or get_client(provider)
+        ask = _ask_gemini if provider == "gemini" else _ask_claude
+        result, triage.input_tokens, triage.output_tokens = ask(client, build_message(report))
         triage.priority = result.get("priority") if result.get("priority") in ReportTriage.Priority.values else "normal"
         category = result.get("category")
         triage.suggested_category = category if category in Report.CategoryChoices.values else ""
@@ -113,15 +163,13 @@ def triage_report(report: Report, client=None) -> ReportTriage:
         triage.reason = str(result.get("reason", ""))[:300]
         triage.flags = [f for f in (result.get("flags") or []) if f in FLAGS]
         triage.suggested_reply = str(result.get("suggested_reply", ""))[:2000]
-        triage.input_tokens = getattr(response.usage, "input_tokens", 0) or 0
-        triage.output_tokens = getattr(response.usage, "output_tokens", 0) or 0
         triage.status = ReportTriage.Status.DONE
         triage.error = ""
-        logger.info("triaged report=%s priority=%s", report.id, triage.priority)
+        logger.info("triaged report=%s provider=%s priority=%s", report.id, provider, triage.priority)
     except Exception as error:
         triage.status = ReportTriage.Status.FAILED
         triage.error = f"{type(error).__name__}: {error}"[:2000]
-        logger.exception("triage failed report=%s", report.id)
+        logger.exception("triage failed report=%s provider=%s", report.id, provider)
     triage.save()
     return triage
 

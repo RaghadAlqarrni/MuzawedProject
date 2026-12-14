@@ -45,6 +45,9 @@ MOYASAR_SECRET_KEY = os.environ.get("MOYASAR_SECRET_KEY", "")
 MOYASAR_API_URL = "https://api.moyasar.com/v1"
 
 # AI support triage (Claude API). Turns itself off when no key is set.
+# AI triage: Gemini is used when its key is set, otherwise Claude.
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 

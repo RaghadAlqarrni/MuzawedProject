@@ -19,7 +19,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, limit, **options):
         if not ai_enabled():
-            raise CommandError("ANTHROPIC_API_KEY is not set.")
+            raise CommandError("Set GEMINI_API_KEY or ANTHROPIC_API_KEY to triage reports.")
         pending = (
             Report.objects.exclude(status=Report.StatusChoices.CLOSED)
             .filter(Q(triage__isnull=True) | Q(triage__status="failed"))

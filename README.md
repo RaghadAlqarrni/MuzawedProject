@@ -70,7 +70,7 @@ UX fixes from the walkthrough: customers were sent to `/supplier/` after signing
 
 ## AI support triage
 
-When a food business or supplier opens a support report, Claude reads it and returns:
+When a food business or supplier opens a support report, a language model (Google Gemini by default, Claude as a fallback) reads it and returns:
 
 - a **priority** (urgent, high, normal, low) using written rules: spoiled cold-chain goods and money taken wrongly are urgent, questions are low;
 - a **one-line Arabic summary** and the reason for the priority;
@@ -84,11 +84,12 @@ How it is kept safe and useful:
 
 - **A person sends every reply.** The draft is pre-filled on the admin's reply page with a label. Each reply records whether it started from the AI draft and whether the admin edited it, which shows how often the drafts are good enough.
 - **Untrusted input.** The report text is wrapped in `<report>` tags and the system prompt tells the model to treat it as data. The test data includes a report that tries "ignore previous instructions", to check that it reaches the model only inside those tags.
-- **Fixed output.** The model must answer through a tool with a JSON schema. Unknown priorities, categories and flags are dropped or set to safe defaults before saving.
+- **Fixed output.** The model must answer in a fixed JSON schema (Gemini structured output, or forced tool use with Claude). Unknown priorities, categories and flags are dropped or set to safe defaults before saving.
 - **Failures never block users.** If the API fails, the report is saved as usual, the failure and its error are stored, and the admin can re-run triage from the reply page.
 - **Backlog and scheduling.** `python manage.py triage_reports` triages open reports that have no triage yet or whose triage failed, so it can run on cron.
 - **Cost tracking.** Input and output tokens are stored per report and visible in the Django admin.
-- **No key, no feature.** Without `ANTHROPIC_API_KEY` the AI parts are hidden and the support flow works as before.
+- **Provider.** `GEMINI_API_KEY` selects Gemini (`GEMINI_MODEL`, default `gemini-3.8-flash`); otherwise `ANTHROPIC_API_KEY` selects Claude.
+- **No key, no feature.** Without either key the AI parts are hidden and the support flow works as before.
 
 ## Tests
 
@@ -97,11 +98,11 @@ cd Muzawed
 python manage.py test
 ```
 
-53 tests cover product ownership, cart and checkout access, supplier order access, marketplace visibility, stock, payment-method rules, Moyasar verification (tampered status, amount, currency, order id, reused payment id), the payment callback, sign-up validation, account safety (deletion, implicit profiles, lockout, redirects, password reset), private uploads, security headers, and the AI triage (prompt contents, no personal data, output validation, API failure, priority sorting, draft tracking, staff-only re-run), and the supplier revenue report (only this supplier's delivered orders count). The Moyasar API and Claude are replaced by fakes, so the tests need no keys or network.
+56 tests cover product ownership, cart and checkout access, supplier order access, marketplace visibility, stock, payment-method rules, Moyasar verification (tampered status, amount, currency, order id, reused payment id), the payment callback, sign-up validation, account safety (deletion, implicit profiles, lockout, redirects, password reset), private uploads, security headers, and the AI triage (prompt contents, no personal data, output validation, API failure, priority sorting, draft tracking, staff-only re-run, Gemini's JSON schema and a non-JSON reply), and the supplier revenue report (only this supplier's delivered orders count). The Moyasar API, Gemini and Claude are replaced by fakes, so the tests need no keys or network.
 
 ## Stack
 
-Django 5.2, SQLite or PostgreSQL, Django templates, HTML, CSS and JavaScript, Pillow, Moyasar for card payments, `requests` for payment verification, the Anthropic Python SDK for triage, WhiteNoise and Gunicorn.
+Django 5.2, SQLite or PostgreSQL, Django templates, HTML, CSS and JavaScript, Pillow, Moyasar for card payments, `requests` for payment verification, the Google GenAI and Anthropic Python SDKs for triage, WhiteNoise and Gunicorn.
 
 The project is split into Django apps: `accounts`, `products`, `order`, `payment`, `supplier`, `administration`, `support`, `notification`, `triage` and `main`.
 
@@ -112,7 +113,7 @@ cd Muzawed
 python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r ../requirements.txt
-cp .env.example .env              # set DJANGO_DEBUG=true; add Moyasar test keys and ANTHROPIC_API_KEY if you have them
+cp .env.example .env              # set DJANGO_DEBUG=true; add Moyasar test keys and GEMINI_API_KEY if you have them
 python manage.py migrate
 python manage.py seed_demo        # demo suppliers, products and a food business; prints the password
 python manage.py runserver
@@ -120,7 +121,7 @@ python manage.py runserver
 
 ## Deploying
 
-Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, the `PG*` database settings, `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD`, the Moyasar live keys, `ANTHROPIC_API_KEY`, and `TRUSTED_PROXY_COUNT=1` behind one reverse proxy (see `Muzawed/.env.example`). Keep `DJANGO_DEBUG` unset. Run `migrate`, `createcachetable` and `collectstatic`, then start Gunicorn (`gunicorn Muzawed.wsgi`). `media/` and `private_media/` need persistent storage. Schedule `python manage.py triage_reports` if you want a safety net for reports that failed triage, and turn on `DJANGO_HSTS_SECONDS` once the domain is HTTPS only.
+Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, the `PG*` database settings, `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD`, the Moyasar live keys, `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY`), and `TRUSTED_PROXY_COUNT=1` behind one reverse proxy (see `Muzawed/.env.example`). Keep `DJANGO_DEBUG` unset. Run `migrate`, `createcachetable` and `collectstatic`, then start Gunicorn (`gunicorn Muzawed.wsgi`). `media/` and `private_media/` need persistent storage. Schedule `python manage.py triage_reports` if you want a safety net for reports that failed triage, and turn on `DJANGO_HSTS_SECONDS` once the domain is HTTPS only.
 
 ## What I would do differently
 
