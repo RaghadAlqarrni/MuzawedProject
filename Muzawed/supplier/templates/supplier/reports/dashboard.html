@@ -1,71 +1,43 @@
 {% extends 'main/supplier_base.html' %}
-{% load static %}
-
-
-    
-{% block ref %}
-
-    <link rel="stylesheet" href="{% static 'css/report_style.css' %}">
-{% endblock %}
-
+{% block title %}تقرير الإيرادات - مزوّد{% endblock %}
 {% block content %}
-<h2>لوحة تقارير المورد</h2>
+<div class="container page">
+  <h1 class="mb-1">تقرير الإيرادات</h1>
+  <p class="text-muted mb-4">من الطلبات التي استلمها العملاء. الطلبات قيد التجهيز تظهر منفصلة لأنها لم تُسلَّم بعد.</p>
 
-<div id="tabs">
-  <div class="tab active">الايرادات</div>
-</div>
-
-<div id="category1" class="table-container active">
-  <div class="filterDetails">
-    <div>
-      <button class="filter-toggle" onclick="toggleFilters()">
-        <i class="fa-solid fa-filter"></i> فلترة
-      </button>
-
-      <div class="filters" id="filterSection">
-        <input
-          type="text"
-          id="filterProduct"
-          placeholder="فلترة حسب المنتج..."
-          onkeyup="filterTable()"
-        />
-        <br />
-        <input
-          type="text"
-          id="filterCustomer"
-          placeholder="فلترة حسب العميل..."
-          onkeyup="filterTable()"
-        />
-      </div>
-    </div>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="panel h-100"><div class="text-muted small">إيرادات مستلمة</div><div class="fs-4 fw-bold">{{ earned|floatformat:2 }} ريال</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel h-100"><div class="text-muted small">قيد التجهيز</div><div class="fs-4 fw-bold">{{ pending|floatformat:2 }} ريال</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel h-100"><div class="text-muted small">طلبات مستلمة</div><div class="fs-4 fw-bold">{{ delivered_orders }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel h-100"><div class="text-muted small">عملاء</div><div class="fs-4 fw-bold">{{ customers }}</div></div></div>
   </div>
 
-  <table id="revenueTable">
-    <thead>
-      <tr>
-        <th>المنتج</th>
-        <th>الايراد</th>
-        <th>عدد مرات الطلب</th>
-        <th>العميل</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for row in data %}
-      <tr>
-        <td class="prodA clickable">{{ row.product__name }}</td>
-
-
-        <td>{{ row.total_revenue|floatformat:2 }} ﷼</td>
-        <td>{{ row.total_quantity }}</td>
-        <td class="clientA">{{ row.client_name }}</td>
-      </tr>
-      {% empty %}
-      <tr>
-        <td colspan="4">لا توجد بيانات</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="panel">
+    <h2 class="h5 mb-3">حسب المنتج</h2>
+    {% if rows %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th scope="col">المنتج</th><th scope="col">الكمية المباعة</th><th scope="col">عدد الطلبات</th><th scope="col">العملاء</th><th scope="col">الإيراد</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td class="fw-bold">{{ row.product__name }}</td>
+            <td>{{ row.quantity }} {{ row.unit }}</td>
+            <td>{{ row.orders }}</td>
+            <td>{{ row.customers }}</td>
+            <td class="fw-bold text-nowrap">{{ row.revenue|floatformat:2 }} ريال</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h2>لا توجد طلبات مستلمة بعد</h2>
+      <p class="mx-auto mb-3">يظهر هنا إيراد كل منتج بعد أن تُسلِّم أول طلب وتغيّر حالته إلى «مستلم».</p>
+      <a href="{% url 'order:supplier_orders' %}" class="btn btn-line">طلباتي</a>
+    </div>
+    {% endif %}
+  </div>
 </div>
-
 {% endblock %}

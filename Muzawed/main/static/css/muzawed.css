@@ -243,3 +243,33 @@ main { flex: 1; margin-top: 0 !important; }
 /* product page */
 .product-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-lg); background: var(--mist); display: block; }
 .product-title { font-weight: 800; }
+
+/* Some older templates put .row straight into the page without a .container. Its negative
+   margins made the page wider than the screen, so those rows lose them. */
+.row:not(.container .row):not(.container-fluid .row):not(.container-lg .row) { margin-inline: 0; }
+
+/* Wide gutters have negative margins larger than the container padding on phones. */
+@media (max-width: 767.98px) {
+  .row.g-4, .row.g-5, .row.gx-4, .row.gx-5 { --bs-gutter-x: 1.5rem; }
+}
+
+/* Phones: page wrappers built as .col-10 take the full width, and the price board
+   puts the price under the product name instead of squeezing the name. */
+@media (max-width: 767.98px) {
+  .col-10 { flex: 0 0 100%; max-width: 100%; }
+  .board-row { grid-template-columns: 48px 1fr; gap: 12px; padding: 10px 14px; }
+  .board-row img { width: 48px; height: 48px; grid-row: span 2; }
+  .board-row .price { grid-column: 2; text-align: start; }
+}
+.credits td:first-child { min-width: 170px; }
+
+/* Phones: the tabbed order and store pages nest several padded boxes; flatten them. */
+@media (max-width: 767.98px) {
+  .tab { padding: 12px !important; }
+  .tab > .container { padding-inline: 0; }
+  .details-container { padding: 14px !important; margin: 12px auto !important; }
+  .order-card { padding: 12px !important; }
+  .order-header { flex-wrap: wrap; gap: 2px 10px; }
+  .order-details { padding: 10px !important; }
+  .tab-button { height: auto !important; min-height: 50px; padding: 8px 10px !important; line-height: 1.4; }
+}

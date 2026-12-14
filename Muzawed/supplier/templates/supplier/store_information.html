@@ -98,7 +98,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="detail-label">الايبان </div>
-                                    <div class="detail-value">{{commercial_info.iban}}</div>
+                                    <div class="detail-value">{{ commercial_info.iban|default:"لا يوجد" }}</div>
                                 </div>
                             </div>
 
@@ -138,19 +138,19 @@
                                 <div class="col-md-6">
                                     <div class="detail-label">اسم جهة الاتصال التجارية </div>
                                     <div class="detail-value ">
-                                        {{commercial_info.commercial_contact_name}}
+                                        {{ commercial_info.commercial_contact_name|default:"لا يوجد" }}
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="detail-label">هاتف جهة الاتصال التجارية </div>
                                     <div class="detail-value ">
-                                        {{commercial_info.commercial_contact_phone}}
+                                        {{ commercial_info.commercial_contact_phone|default:"لا يوجد" }}
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="detail-label">البريد الإلكتروني لجهة الاتصال التجارية</div>
                                     <div class="detail-value">
-                                        {{commercial_info.commercial_contact_email}}
+                                        {{ commercial_info.commercial_contact_email|default:"لا يوجد" }}
                                     </div>
                                 </div>
 

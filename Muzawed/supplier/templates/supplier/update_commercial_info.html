@@ -91,14 +91,14 @@
                 
                 <div class="col-md-6">
                     <label for="iban" class="form-label">رقم الآيبان</label>
-                    <input type="text" name="iban" class="form-control" id="iban" placeholder="مثال: SA44 2000 0001 2345 6789 1234" value="{{commercial_info.iban}}" 
+                    <input type="text" name="iban" class="form-control" id="iban" placeholder="مثال: SA44 2000 0001 2345 6789 1234" value="{{ commercial_info.iban|default:"" }}" 
                     pattern="^SA\d{2}(\s?\d{4}){5}$" title="رقم الآيبان يجب أن يبدأ بـ 'SA' متبوعًا برقمين وأربعة مجموعات من 4 أرقام" required>
                 </div>
             </div>
             
             <div class="mb-3">
                 <label for="swiftCode" class="form-label">رمز السويفت</label>
-                <input type="text" name="swift_code" class="form-control" id="swiftCode" placeholder="مثال: NBOKSAJE" value="{{commercial_info.swift_code}}"
+                <input type="text" name="swift_code" class="form-control" id="swiftCode" placeholder="مثال: NBOKSAJE" value="{{ commercial_info.swift_code|default:"" }}"
                 pattern="^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$" title="رمز السويفت يجب أن يكون 8 أو 11 حرفًا." required>
             </div>
 
@@ -106,18 +106,18 @@
             
             <div class="mb-3">
                 <label for="contactName" class="form-label">اسم جهة الاتصال التجارية</label>
-                <input type="text" name="commercial_contact_name" class="form-control" id="contactName" value="{{commercial_info.commercial_contact_name}}" required>
+                <input type="text" name="commercial_contact_name" class="form-control" id="contactName" value="{{ commercial_info.commercial_contact_name|default:"" }}" required>
             </div>
             
             <div class="row mb-3">
                 <div class="col-md-6">
                     <label for="contactPhone" class="form-label">هاتف جهة الاتصال التجارية</label>
-                    <input type="tel" name="commercial_contact_phone" class="form-control" id="contactPhone" placeholder="مثال: 0512345678"  value="{{commercial_info.commercial_contact_phone}}" required>
+                    <input type="tel" name="commercial_contact_phone" class="form-control" id="contactPhone" placeholder="مثال: 0512345678"  value="{{ commercial_info.commercial_contact_phone|default:"" }}" required>
                 </div>
                 
                 <div class="col-md-6">
                     <label for="contactEmail" class="form-label">البريد الإلكتروني لجهة الاتصال التجارية</label>
-                    <input type="email" name="commercial_contact_email" class="form-control" id="contactEmail" value="{{commercial_info.commercial_contact_email}}" required>
+                    <input type="email" name="commercial_contact_email" class="form-control" id="contactEmail" value="{{ commercial_info.commercial_contact_email|default:"" }}" required>
                 </div>
             </div>
 

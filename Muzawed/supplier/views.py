@@ -14,7 +14,7 @@ from products.models import Product
 from django.core.paginator import Paginator
 #for reports
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum, F
+from django.db.models import Count, F, Sum
 from order.models import CartItem
 from django.http import HttpResponseForbidden
 from django.contrib.auth import get_user_model
@@ -467,67 +467,42 @@ def store_view(request: HttpRequest ):
 
  
  
-# Dashboard for reports waiting for finish products (should have a user or supplier for each product)
-# This is a placeholder for the dashboard view   
 @login_required
 def supplier_reports_dashboard(request):
-    # Overview page with links or charts
-    return render(request, "supplier/reports/dashboard.html")
+    """Revenue per product for the signed-in supplier, from orders that were sent (not carts).
 
+    Delivered orders ("closed") count as earned revenue; orders still being prepared
+    ("processing") are shown separately so the supplier can see what is coming in.
+    """
+    supplier = SupplierProfile.objects.filter(user=request.user).first()
+    if supplier is None:
+        messages.error(request, "هذه الصفحة مخصصة لحسابات الموردين فقط.", "alert-danger")
+        return redirect("main:index_view")
 
-
-
-
-@login_required
-def report_revenue_by_product(request):
-    
-    # Ensure user is authenticated 
-    # if  hasattr(request.user, 'staff'):
-    #     return HttpResponseForbidden("هذه الصفحة مخصصة للموردين فقط.")
-
-    # # Fetch supplier's products
-    # supplier_products = Product.objects.filter(supplier=SupplierProfile)
-
-    # # Calculate revenue per product for completed orders
-    # revenue_data = (
-    #     CartItem.objects
-    #     .filter(product__in=supplier_products, order__status='closed')
-    #     .values('product__name')
-    #     .annotate(
-    #         total_quantity=Sum('quantity'),
-    #         total_revenue=Sum(F('quantity') * F('unit_price'))
-    #     )
-    #     .order_by('-total_revenue')
-    # )
-
-    # context = {
-    #     "data": revenue_data
-    # }
-    return render(request, "supplier/reports/revenue.html")
-
-
-
-
-@login_required
-def report_user_behavior(request):
-    # Analyze customer behavior
+    items = CartItem.objects.filter(order__supplier=supplier, order__in_cart=False)
+    delivered = items.filter(order__status="closed")
+    pending = items.filter(order__status="processing")
+    rows = (
+        delivered.values("product__name", "product__unit")
+        .annotate(
+            quantity=Sum("quantity"),
+            revenue=Sum("subtotal"),
+            orders=Count("order", distinct=True),
+            customers=Count("order__beneficiary", distinct=True),
+        )
+        .order_by("-revenue")
+    )
+    units = dict(Product.Unit.choices)
+    for row in rows:
+        row["unit"] = units.get(row["product__unit"], "")
     context = {
-        "data": []  # Placeholder for unique users and order frequency
+        "rows": rows,
+        "earned": delivered.aggregate(total=Sum("subtotal"))["total"] or 0,
+        "pending": pending.aggregate(total=Sum("subtotal"))["total"] or 0,
+        "delivered_orders": delivered.values("order").distinct().count(),
+        "customers": delivered.values("order__beneficiary").distinct().count(),
     }
-    return render(request, "supplier/reports/user_behavior.html", context)
-
-
-
-
-@login_required
-def report_product_performance(request):
-    # Evaluate performance and low-performing products
-    context = {
-        "data": []  # Placeholder for product stats, ratings
-    }
-    return render(request, "supplier/reports/product_performance.html", context)
-
-
+    return render(request, "supplier/reports/dashboard.html", context)
 
 
 COMMERCIAL_DOCUMENTS = {"registration_document", "license_document", "tax_certificate"}

@@ -72,10 +72,12 @@
             </main>
         </div>
     </div>
-    <div>
-        <h1>منتجات مماثلة</h1>
-    </div>
-    {%include 'products/product_list.html'%}
+    {% if products %}
+    <section class="container pb-5">
+        <h2 class="mb-3">منتجات أخرى من المورد نفسه</h2>
+        {%include 'products/product_list.html'%}
+    </section>
+    {% endif %}
 
     <input type="hidden" id="product-stock" value="{{ product.stock }}">
     <input type="hidden" id="product-min-order-quantity" value="{{ product.min_order_quantity }}">

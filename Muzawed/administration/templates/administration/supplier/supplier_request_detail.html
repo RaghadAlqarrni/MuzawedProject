@@ -8,9 +8,8 @@
     border-top: 1px solid #e0e0e0;
     text-align: center;
     padding: 15px 10px;
-    position: fixed;
-    bottom: 0;
-    width: 100%;
+    margin-top: 40px;
+      width: 100%;
     z-index: 1000;
     box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
   }
@@ -51,11 +50,11 @@
         <p style="font-size: 19px;"><strong>اسم الحساب البنكي:</strong> {{ commercial_info.bank_account_name }}</p>
         <p style="font-size: 19px;"><strong>رقم الحساب:</strong> {{ commercial_info.bank_account_number }}</p>
         <p style="font-size: 19px;"><strong>اسم البنك:</strong> {{ commercial_info.bank_name }}</p>
-        <p style="font-size: 19px;"><strong>IBAN:</strong> {{ commercial_info.iban }}</p>
-        <p style="font-size: 19px;"><strong>SWIFT:</strong> {{ commercial_info.swift_code }}</p>
-        <p style="font-size: 19px;"><strong>اسم جهة الاتصال:</strong> {{ commercial_info.commercial_contact_name }}</p>
-        <p style="font-size: 19px;"><strong>رقم الجوال:</strong> {{ commercial_info.commercial_contact_phone }}</p>
-        <p style="font-size: 19px;"><strong>الإيميل:</strong> {{ commercial_info.commercial_contact_email }}</p>
+        <p style="font-size: 19px;"><strong>IBAN:</strong> {{ commercial_info.iban|default:"لا يوجد" }}</p>
+        <p style="font-size: 19px;"><strong>SWIFT:</strong> {{ commercial_info.swift_code|default:"لا يوجد" }}</p>
+        <p style="font-size: 19px;"><strong>اسم جهة الاتصال:</strong> {{ commercial_info.commercial_contact_name|default:"لا يوجد" }}</p>
+        <p style="font-size: 19px;"><strong>رقم الجوال:</strong> {{ commercial_info.commercial_contact_phone|default:"لا يوجد" }}</p>
+        <p style="font-size: 19px;"><strong>الإيميل:</strong> {{ commercial_info.commercial_contact_email|default:"لا يوجد" }}</p>
         <p style="font-size: 19px;"><strong>السجل التجاري:</strong>
           {% if commercial_info.registration_document %}
             <a href="{% url 'supplier:commercial_document' commercial_info.id 'registration_document' %}" target="_blank" class="btn btn-sm btn-outline-primary">عرض</a>
